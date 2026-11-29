@@ -231,8 +231,11 @@ jobs:
 
       - name: Install the Android SDK packages this project needs
         run: |
-          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
-          yes | sdkmanager --licenses > /dev/null
+          # Android 17 uses the major.minor SDK package identifier (37.0).
+          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0"
+          sdkmanager --list_installed
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
 
       - name: Set up Gradle with caching
         uses: gradle/actions/setup-gradle@v4
@@ -389,8 +392,8 @@ jobs:
         run: |
           set -euo pipefail
           for apk in app/build/outputs/apk/eyebrowse/debug/*arm64*.apk; do
-            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse\.debug'"
-            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+            "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse\.debug'"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
             sha256sum "$apk" > "$apk.sha256"
           done
 
@@ -438,8 +441,11 @@ jobs:
 
       - name: Install the Android SDK packages this project needs
         run: |
-          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
-          yes | sdkmanager --licenses > /dev/null
+          # Android 17 uses the major.minor SDK package identifier (37.0).
+          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0"
+          sdkmanager --list_installed
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
 
       - name: Set up Gradle with caching
         uses: gradle/actions/setup-gradle@v4
@@ -546,8 +552,8 @@ jobs:
         run: |
           set -euo pipefail
           for apk in app/build/outputs/apk/eyebrowse/release/*arm64*.apk; do
-            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse'"
-            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+            "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse'"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
             sha256sum "$apk" > "$apk.sha256"
           done
 
