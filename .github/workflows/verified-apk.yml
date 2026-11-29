@@ -231,7 +231,7 @@ jobs:
 
       - name: Install the Android SDK packages this project needs
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
           yes | sdkmanager --licenses > /dev/null
 
       - name: Set up Gradle with caching
@@ -389,8 +389,8 @@ jobs:
         run: |
           set -euo pipefail
           for apk in app/build/outputs/apk/eyebrowse/debug/*arm64*.apk; do
-            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse\.debug'"
-            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$apk"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse\.debug'"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
             sha256sum "$apk" > "$apk.sha256"
           done
 
@@ -438,7 +438,7 @@ jobs:
 
       - name: Install the Android SDK packages this project needs
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
           yes | sdkmanager --licenses > /dev/null
 
       - name: Set up Gradle with caching
@@ -546,8 +546,8 @@ jobs:
         run: |
           set -euo pipefail
           for apk in app/build/outputs/apk/eyebrowse/release/*arm64*.apk; do
-            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse'"
-            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$apk"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -E "^package: name='org\.eyesearch\.eyebrowse'"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
             sha256sum "$apk" > "$apk.sha256"
           done
 

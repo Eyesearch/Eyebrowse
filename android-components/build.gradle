@@ -33,6 +33,7 @@ buildscript {
     dependencies {
         classpath ComponentsDependencies.tools_androidgradle
         classpath ComponentsDependencies.tools_kotlingradle
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${Versions.kotlin}"
     }
 
     // Variables in plugins {} aren't directly supported. Hack around it by setting an

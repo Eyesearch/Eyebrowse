@@ -14,7 +14,7 @@ class DependenciesPlugin : Plugin<Settings> {
 
 // Synchronized version numbers for dependencies used by (some) modules
 object Versions {
-    const val kotlin = "1.9.22"
+    const val kotlin = "2.4.21"
     const val coroutines = "1.8.0"
     const val serialization = "1.6.3"
     const val python_envs_plugin = "0.0.31"
@@ -28,7 +28,7 @@ object Versions {
     const val okio = "3.8.0"
     const val androidsvg = "1.4"
 
-    const val android_gradle_plugin = "8.2.2"
+    const val android_gradle_plugin = "9.2.0"
 
     // This has to be synced to the gradlew plugin version. See
     // http://googlesamples.github.io/android-custom-lint-rules/api-guide/example.md.html#example:samplelintcheckgithubproject/lintversion?
@@ -49,12 +49,12 @@ object Versions {
     const val mozilla_glean = "58.1.0"
 
     const val material = "1.9.0"
-    const val ksp = "1.0.17"
-    val ksp_plugin = "$kotlin-$ksp"
+    const val ksp = "2.3.12"
+    val ksp_plugin = ksp
 
     // see https://android-developers.googleblog.com/2022/06/independent-versioning-of-Jetpack-Compose-libraries.html
     // for Jetpack Compose libraries versioning
-    const val compose_compiler = "1.5.10"
+    const val compose_compiler = kotlin
 
     object AndroidX {
         const val activityCompose = "1.7.2"

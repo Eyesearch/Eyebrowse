@@ -8,6 +8,7 @@ plugins {
 
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'kotlin-parcelize'
 apply plugin: 'jacoco'
 apply plugin: 'androidx.navigation.safeargs.kotlin'
@@ -306,9 +307,6 @@ android {
         compose true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = Versions.compose_compiler
-    }
 
     namespace 'org.eyesearch.eyebrowse'
 }
@@ -539,8 +537,8 @@ tasks.withType(KotlinCompile).configureEach {
 }
 
 if (experimentalOpenVpn) {
-    // The reviewed AAR was built with SDK 35; keep the ordinary toolchain unchanged.
-    android.compileSdkVersion 35
+    // Never lower the shared compile SDK for the optional VPN AAR.
+    android.compileSdkVersion Math.max(config.compileSdkVersion, 35)
 }
 
 dependencies {
