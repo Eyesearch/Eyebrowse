@@ -198,6 +198,8 @@ android {
     buildFeatures {
         viewBinding true
         buildConfig true
+        // AGP 9 disables generated resource values unless explicitly enabled.
+        resValues true
     }
 
     androidResources {
