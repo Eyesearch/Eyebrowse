@@ -18,7 +18,7 @@ apply from: file('../shared-settings.gradle')
 buildCache {
     local {
         directory = new File(rootDir, '.build-cache')
-        removeUnusedEntriesAfterDays = 30
+        // Gradle 9 manages cache retention through Gradle User Home settings.
     }
 }
 
