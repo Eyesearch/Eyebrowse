@@ -26,11 +26,14 @@ android {
     }
 
 
-    kotlinOptions {
-        freeCompilerArgs += "-Xjvm-default=all"
-    }
 
     namespace 'mozilla.components.compose.cfr'
+}
+
+kotlin {
+    compilerOptions {
+        jvmDefault.set(org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.NO_COMPATIBILITY)
+    }
 }
 
 dependencies {

@@ -175,10 +175,9 @@ allprojects {
     }
 
     tasks.withType(KotlinCompile).configureEach {
-        kotlinOptions.allWarningsAsErrors = true
-        kotlinOptions.freeCompilerArgs += [
-            "-opt-in=kotlin.RequiresOptIn", "-Xjvm-default=all-compatibility"
-        ]
+        compilerOptions.allWarningsAsErrors.set(true)
+        compilerOptions.freeCompilerArgs.add("-opt-in=kotlin.RequiresOptIn")
+        compilerOptions.jvmDefault.set(org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.ENABLE)
     }
 }
 

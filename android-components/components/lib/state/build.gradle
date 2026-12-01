@@ -33,9 +33,9 @@ android {
 }
 
 tasks.withType(KotlinCompile).configureEach {
-    kotlinOptions.freeCompilerArgs += [
+    compilerOptions.freeCompilerArgs.addAll([
         "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
-    ]
+    ])
 }
 
 dependencies {

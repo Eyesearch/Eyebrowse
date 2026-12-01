@@ -2,6 +2,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+// Gradle 9 removed the base-plugin convention property used by the module publish calls.
+// Preserve the existing artifact name from the supported BasePluginExtension.
+if (!project.hasProperty('archivesBaseName')) {
+    apply plugin: 'base'
+    ext.archivesBaseName = project.extensions.getByName('base').archivesName.get()
+}
+
 def libRepoName = properties.libRepositoryName
 def libUrl = properties.libUrl
 def libVcsUrl = properties.libVcsUrl
