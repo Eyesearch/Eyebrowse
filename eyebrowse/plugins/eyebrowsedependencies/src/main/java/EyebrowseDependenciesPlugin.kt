@@ -13,7 +13,7 @@ class EyebrowseDependenciesPlugin : Plugin<Settings> {
 }
 
 object EyebrowseVersions {
-    const val osslicenses_plugin = "0.10.4"
+    const val osslicenses_plugin = "0.12.0"
 
     const val falcon = "2.2.0"
     const val fastlane = "2.1.1"
