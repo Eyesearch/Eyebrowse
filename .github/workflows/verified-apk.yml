@@ -363,6 +363,20 @@ jobs:
           chmod +x "$target/nimbus-fml"
           echo "Seeded nimbus-fml from application-services $found ($binary)"
 
+      - name: Set up Python for Glean metrics
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Provision Glean parser virtual environment
+        run: |
+          set -euo pipefail
+          venv="$RUNNER_TEMP/eyebrowse-glean-venv"
+          python -m venv "$venv"
+          "$venv/bin/python" -m pip install "glean_parser==13.0"
+          "$venv/bin/python" -m glean_parser --help
+          echo "GRADLE_GLEAN_PARSER_VENV=$venv" >> "$GITHUB_ENV"
+
       - name: Compile and run app unit tests
         run: |
           chmod +x ./gradlew
@@ -532,6 +546,20 @@ jobs:
           fi
           cp "$binary" "$target/nimbus-fml"
           chmod +x "$target/nimbus-fml"
+
+      - name: Set up Python for Glean metrics
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Provision Glean parser virtual environment
+        run: |
+          set -euo pipefail
+          venv="$RUNNER_TEMP/eyebrowse-glean-venv"
+          python -m venv "$venv"
+          "$venv/bin/python" -m pip install "glean_parser==13.0"
+          "$venv/bin/python" -m glean_parser --help
+          echo "GRADLE_GLEAN_PARSER_VENV=$venv" >> "$GITHUB_ENV"
 
       - name: Assemble the release APK
         run: |

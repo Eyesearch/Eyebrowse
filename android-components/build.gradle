@@ -51,6 +51,12 @@ plugins {
 }
 
 allprojects {
+    // Glean supports a pre-provisioned Python virtualenv. This avoids the obsolete
+    // JetBrains Miniconda bootstrap on Gradle 9 while retaining metrics generation.
+    def gleanVenv = providers.environmentVariable("GRADLE_GLEAN_PARSER_VENV").orNull
+    if (gleanVenv) {
+        ext.gleanPythonEnvDir = gleanVenv
+    }
     repositories {
         if (project.hasProperty("googleRepo")) {
             maven {
