@@ -89,17 +89,6 @@ class TrackingProtectionPolicyFactoryTest {
     }
 
     @Test
-    fun `WHEN EyeBlock is enabled browser tracking protection remains active`() {
-        val settings = mockSettings(useTrackingProtection = true).apply {
-            every { eyeblockEnabled } returns true
-        }
-        val policy = TrackingProtectionPolicyFactory(settings, testContext.resources)
-            .createTrackingProtectionPolicy()
-
-        TrackingProtectionPolicy.recommended().assertPolicyEquals(policy, checkPrivacy = false)
-    }
-
-    @Test
     fun `GIVEN custom policy WHEN should not block cookies THEN tracking policy should not block cookies`() {
         val expected = TrackingProtectionPolicy.select(
             cookiePolicy = CookiePolicy.ACCEPT_ALL,
@@ -684,7 +673,6 @@ class TrackingProtectionPolicyFactoryTest {
         every { useStrictTrackingProtection } returns useStrict
         every { useCustomTrackingProtection } returns useCustom
         every { shouldUseTrackingProtection } returns useTrackingProtection
-        every { eyeblockEnabled } returns false
     }
 
     private fun settingsForCustom(
