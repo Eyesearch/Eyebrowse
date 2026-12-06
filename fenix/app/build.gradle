@@ -910,20 +910,32 @@ ext.gleanExpireByVersion = Config.majorVersion()
 
 // EyeBlock: uBlock Origin ships inside the APK as a built-in extension, so blocking works offline
 // from the first launch and needs no store, account or network. The archive is 6 MB, too large to
-// keep in the repository, so it is fetched once at build time from the pinned release and checked
-// against its SHA-256. Delete src/main/assets/extensions/ublock_origin.xpi to fetch it again.
+// keep in the repository, so it is fetched from the pinned release when absent and checked against
+// its SHA-256 on every build. A corrupt cached copy is replaced automatically.
 def eyeblockXpi = file("$projectDir/src/main/assets/extensions/ublock_origin.xpi")
 
 tasks.register("prepareEyeblock") {
     description = 'Fetches the uBlock Origin archive that ships inside the APK.'
     outputs.file(eyeblockXpi)
+    // Validate even a cached archive. Gradle's normal output check only tests whether it exists.
+    outputs.upToDateWhen { false }
     doLast {
-        if (eyeblockXpi.exists()) {
-            return
-        }
         def url = 'https://github.com/gorhill/uBlock/releases/download/1.76.4/' +
             'uBlock0_1.76.4.firefox.signed.xpi'
         def expected = '66d0e3f21ce3b32b1bc0a9399b93cb2c9aa598ef18805d92118c76f66e266c1e'
+        def sha256 = { archive ->
+            java.security.MessageDigest.getInstance('SHA-256')
+                .digest(archive.bytes)
+                .encodeHex()
+                .toString()
+        }
+        if (eyeblockXpi.exists()) {
+            if (sha256(eyeblockXpi) == expected) {
+                return
+            }
+            logger.warn('EyeBlock archive has an invalid checksum; downloading a clean copy.')
+            eyeblockXpi.delete()
+        }
         eyeblockXpi.parentFile.mkdirs()
         def partial = new File(eyeblockXpi.parentFile, 'ublock_origin.xpi.part')
         partial.delete()
@@ -931,10 +943,7 @@ tasks.register("prepareEyeblock") {
             partial.withOutputStream { output ->
                 new URL(url).openStream().withCloseable { input -> output << input }
             }
-            def actual = java.security.MessageDigest.getInstance('SHA-256')
-                .digest(partial.bytes)
-                .encodeHex()
-                .toString()
+            def actual = sha256(partial)
             if (actual != expected) {
                 throw new GradleException("EyeBlock checksum mismatch: expected $expected, got $actual")
             }

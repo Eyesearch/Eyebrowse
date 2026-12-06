@@ -181,3 +181,6 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :app:compileFenixDebugKotlin -Pabis=arm64-v8a --stacktrace
+
+      - name: Check EyeBlock tracking protection regression
+        run: ./gradlew :app:testFenixDebugUnitTest -Pabis=arm64-v8a --tests 'org.mozilla.fenix.components.TrackingProtectionPolicyFactoryTest' --stacktrace

@@ -11,7 +11,7 @@ import mozilla.components.browser.menu.BrowserMenuItem
 import org.mozilla.fenix.R
 
 /**
- * A browser menu row that says how many requests were blocked on the page that is open.
+ * A browser menu row that says how many requests Gecko tracking protection blocked on the page.
  *
  * The count comes from the engine and takes a moment, so the row shows a neutral label first and
  * fills in the number when it arrives.

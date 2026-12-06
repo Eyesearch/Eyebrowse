@@ -398,9 +398,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     /**
-     * EyeBlock, our own ad blocker. The switch only stores the choice; the blocking itself is
-     * applied when a page is created or reloaded, so a page already open keeps its policy until it
-     * is loaded again.
+     * EyeBlock controls the bundled uBlock extension. Its state changes without a page reload.
      */
     private fun setupEyeblockPreference() {
         val preference = findPreference<SwitchPreference>(getPreferenceKey(R.string.pref_key_eyeblock))
