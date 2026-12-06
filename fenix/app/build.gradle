@@ -908,16 +908,16 @@ def getSupportedLocales() {
 // Enable expiration by major version.
 ext.gleanExpireByVersion = Config.majorVersion()
 
-// EyeBlock: uBlock Origin ships inside the APK as a built-in extension, so blocking works offline
-// from the first launch and needs no store, account or network. The archive is 6 MB, too large to
-// keep in the repository, so it is fetched from the pinned release when absent and checked against
-// its SHA-256 on every build. A corrupt cached copy is replaced automatically.
-def eyeblockXpi = file("$projectDir/src/main/assets/extensions/ublock_origin.xpi")
+// GeckoView loads built-in extensions from asset directories. Fetch and verify the signed uBlock
+// archive, then expand it so manifest.json is at the root of the directory installed by the app.
+def eyeblockXpi = file("$buildDir/eyeblock/ublock_origin.xpi")
+def eyeblockAssets = file("$projectDir/src/main/assets/extensions/ublock_origin")
 
 tasks.register("prepareEyeblock") {
-    description = 'Fetches the uBlock Origin archive that ships inside the APK.'
+    description = 'Verifies and expands uBlock Origin for GeckoView built-in installation.'
     outputs.file(eyeblockXpi)
-    // Validate even a cached archive. Gradle's normal output check only tests whether it exists.
+    outputs.dir(eyeblockAssets)
+    // Validate even cached inputs and regenerate the assets on every build.
     outputs.upToDateWhen { false }
     doLast {
         def url = 'https://github.com/gorhill/uBlock/releases/download/1.76.4/' +
@@ -929,30 +929,54 @@ tasks.register("prepareEyeblock") {
                 .encodeHex()
                 .toString()
         }
-        if (eyeblockXpi.exists()) {
-            if (sha256(eyeblockXpi) == expected) {
-                return
-            }
+        if (eyeblockXpi.exists() && sha256(eyeblockXpi) != expected) {
             logger.warn('EyeBlock archive has an invalid checksum; downloading a clean copy.')
             eyeblockXpi.delete()
         }
-        eyeblockXpi.parentFile.mkdirs()
-        def partial = new File(eyeblockXpi.parentFile, 'ublock_origin.xpi.part')
-        partial.delete()
-        try {
-            partial.withOutputStream { output ->
-                new URL(url).openStream().withCloseable { input -> output << input }
-            }
-            def actual = sha256(partial)
-            if (actual != expected) {
-                throw new GradleException("EyeBlock checksum mismatch: expected $expected, got $actual")
-            }
-            if (!partial.renameTo(eyeblockXpi)) {
-                throw new GradleException("Could not move $partial to $eyeblockXpi")
-            }
-        } catch (Exception error) {
+        if (!eyeblockXpi.exists()) {
+            eyeblockXpi.parentFile.mkdirs()
+            def partial = new File(eyeblockXpi.parentFile, 'ublock_origin.xpi.part')
             partial.delete()
-            throw new GradleException("Could not fetch the EyeBlock archive from $url", error)
+            try {
+                partial.withOutputStream { output ->
+                    new URL(url).openStream().withCloseable { input -> output << input }
+                }
+                def actual = sha256(partial)
+                if (actual != expected) {
+                    throw new GradleException("EyeBlock checksum mismatch: expected $expected, got $actual")
+                }
+                if (!partial.renameTo(eyeblockXpi)) {
+                    throw new GradleException("Could not move $partial to $eyeblockXpi")
+                }
+            } catch (Exception error) {
+                partial.delete()
+                throw new GradleException("Could not fetch the EyeBlock archive from $url", error)
+            }
+        }
+
+        // Remove the XPI produced by older builds so it cannot be packaged alongside the folder.
+        file("$projectDir/src/main/assets/extensions/ublock_origin.xpi").delete()
+        def archive = new java.util.zip.ZipFile(eyeblockXpi)
+        try {
+            archive.entries().each { entry ->
+                if (entry.name.startsWith('/') || entry.name.split('/').contains('..')) {
+                    throw new GradleException("Unsafe EyeBlock archive entry: ${entry.name}")
+                }
+            }
+        } finally {
+            archive.close()
+        }
+        if (eyeblockAssets.exists() && !eyeblockAssets.deleteDir()) {
+            throw new GradleException("Could not clear $eyeblockAssets")
+        }
+        copy {
+            from zipTree(eyeblockXpi)
+            into eyeblockAssets
+        }
+        def manifest = new groovy.json.JsonSlurper().parse(new File(eyeblockAssets, 'manifest.json'))
+        if (manifest.browser_specific_settings?.gecko?.id != 'uBlock0@raymondhill.net' ||
+            manifest.version != '1.76.4') {
+            throw new GradleException('EyeBlock archive manifest does not match the pinned extension')
         }
     }
 }

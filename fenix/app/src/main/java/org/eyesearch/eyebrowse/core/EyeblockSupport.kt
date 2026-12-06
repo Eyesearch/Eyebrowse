@@ -24,7 +24,8 @@ object EyeblockSupport {
     /** The id uBlock Origin declares in its own manifest; the engine keys the install on it. */
     const val EXTENSION_ID = "uBlock0@raymondhill.net"
 
-    private const val EXTENSION_URL = "resource://android/assets/extensions/ublock_origin.xpi"
+    // GeckoView's built-in extension loader reads a folder with manifest.json at its root.
+    private const val EXTENSION_URL = "resource://android/assets/extensions/ublock_origin/"
     private const val TAG = "EyeblockSupport"
 
     @Volatile
