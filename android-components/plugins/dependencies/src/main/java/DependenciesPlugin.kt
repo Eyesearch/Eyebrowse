@@ -112,7 +112,7 @@ object ComponentsDependencies {
     const val testing_leakcanary = "com.squareup.leakcanary:leakcanary-android-instrumentation:${Versions.leakcanary}"
 
     const val androidx_activity_compose = "androidx.activity:activity-compose:${Versions.AndroidX.activityCompose}"
-    const val androidx_annotation = "androidx.annotation:annotation:${Versions.AndroidX.annotation}"
+    const val androidx_annotation = "androidx.annotation:annotation-jvm:${Versions.AndroidX.annotation}"
     const val androidx_appcompat = "androidx.appcompat:appcompat:${Versions.AndroidX.appcompat}"
     const val androidx_autofill = "androidx.autofill:autofill:${Versions.AndroidX.autofill}"
     const val androidx_arch_core_common = "androidx.arch.core:core-common:${Versions.AndroidX.arch}"

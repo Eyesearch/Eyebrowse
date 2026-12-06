@@ -60,6 +60,8 @@ android {
 }
 
 dependencies {
+    // These annotations are used in the public API; depend on the JVM artifact explicitly.
+    api ComponentsDependencies.androidx_annotation
     implementation ComponentsDependencies.kotlin_coroutines
     implementation ComponentsDependencies.androidx_lifecycle_viewmodel
 

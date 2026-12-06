@@ -4,5 +4,8 @@ componentsGroupId: "org.mozilla.components"
 # Synchronized build configuration for all modules
 jvmTargetCompatibility: 17
 compileSdkVersion: 37
-minSdkVersion: 21
+compileSdkMinorVersion: 2
+buildToolsVersion: "37.0.0"
+# GeckoView 161 requires Android 8.0 or later.
+minSdkVersion: 26
 targetSdkVersion: 34

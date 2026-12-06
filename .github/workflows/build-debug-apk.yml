@@ -61,9 +61,8 @@ jobs:
           packages: 'platform-tools'
 
       - name: Install the Android SDK packages this project needs
-        run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
-          yes | sdkmanager --licenses > /dev/null
+        working-directory: .
+        run: bash ci/install-android-sdk.sh
 
       - name: Set up Gradle with caching
         uses: gradle/actions/setup-gradle@v4
@@ -239,9 +238,8 @@ jobs:
           packages: 'platform-tools'
 
       - name: Install the Android SDK packages this project needs
-        run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
-          yes | sdkmanager --licenses > /dev/null
+        working-directory: .
+        run: bash ci/install-android-sdk.sh
 
       - name: Set up Gradle with caching
         uses: gradle/actions/setup-gradle@v4
