@@ -12,14 +12,10 @@ buildscript {
     }
 
     dependencies {
-        classpath "org.mozilla.telemetry:glean-gradle-plugin:${Versions.mozilla_glean}"
         classpath  ComponentsDependencies.plugin_serialization
     }
 }
 
-plugins {
-    id "com.jetbrains.python.envs" version "$python_envs_plugin"
-}
 
 apply plugin: 'com.android.library'
 apply plugin: 'com.google.devtools.ksp'
@@ -90,7 +86,7 @@ dependencies {
     testImplementation ComponentsDependencies.mozilla_glean_forUnitTests
 }
 
-apply plugin: "org.mozilla.telemetry.glean-gradle-plugin"
+apply from: rootProject.file("../android-components/glean-gradle-compat.gradle")
 apply from: '../../../android-lint.gradle'
 apply from: '../../../publish.gradle'
 ext.configurePublish(config.componentsGroupId, archivesBaseName, project.ext.description)

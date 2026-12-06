@@ -18,13 +18,9 @@ buildscript {
 
     dependencies {
         classpath "${ApplicationServicesConfig.groupId}:tooling-nimbus-gradle:${ApplicationServicesConfig.version}"
-        classpath "org.mozilla.telemetry:glean-gradle-plugin:${Versions.mozilla_glean}"
     }
 }
 
-plugins {
-    id "com.jetbrains.python.envs" version "$python_envs_plugin"
-}
 
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
@@ -121,4 +117,4 @@ nimbus {
             ? gradle.getProperty('localProperties.autoPublish.application-services.dir') : null
 }
 
-apply plugin: "org.mozilla.telemetry.glean-gradle-plugin"
+apply from: rootProject.file("../android-components/glean-gradle-compat.gradle")

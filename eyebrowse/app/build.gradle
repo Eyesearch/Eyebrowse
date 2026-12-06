@@ -2,7 +2,6 @@ import com.android.build.api.variant.FilterConfiguration
 import org.apache.tools.ant.util.StringUtils
 
 plugins {
-    id "com.jetbrains.python.envs" version "$python_envs_plugin"
     id "com.google.protobuf" version "$protobuf_plugin"
 }
 
@@ -509,7 +508,7 @@ android.applicationVariants.configureEach { variant ->
 }
 
 // Generate Kotlin code for the Fenix Glean metrics.
-apply plugin: "org.mozilla.telemetry.glean-gradle-plugin"
+apply from: rootProject.file("../android-components/glean-gradle-compat.gradle")
 apply plugin: "org.mozilla.appservices.nimbus-gradle-plugin"
 
 nimbus {
