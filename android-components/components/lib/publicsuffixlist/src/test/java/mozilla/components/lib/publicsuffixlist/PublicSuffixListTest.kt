@@ -23,6 +23,15 @@ class PublicSuffixListTest {
         get() = PublicSuffixList(testContext)
 
     @Test
+    fun `Prefetch initializes the list and preserves domain lookups`() = runTest {
+        val list = publicSuffixList
+        list.prefetch().await()
+        list.prefetch().await()
+        assertEquals("example.co.uk", list.getPublicSuffixPlusOne("www.example.co.uk").await())
+        assertTrue(list.isPublicSuffix("co.uk").await())
+    }
+
+    @Test
     fun `Verify getPublicSuffixPlusOne for known domains`() = runTest {
         assertEquals(
             "mozilla.org",

@@ -34,7 +34,8 @@ class PublicSuffixList(
      * Prefetch the public suffix list from disk so that it is available in memory.
      */
     fun prefetch(): Deferred<Unit> = scope.async {
-        data.run { Unit }
+        // Evaluate the lazy receiver to preload the list; return Unit implicitly.
+        data.let { }
     }
 
     /**

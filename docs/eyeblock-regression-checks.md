@@ -131,3 +131,25 @@ Engine enablement is not evidence that YouTube ads are blocked or lists have fin
 ## Engine migration — verification only (2026-11-28)
 
 The previous GeckoView 125 engine predates the Mozilla add-on signing root certificate renewal. Mozilla documents expiry on 2025-03-14 (https://support.mozilla.org/en-US/kb/root-certificate-expiration). This is a candidate explanation, not a confirmed device diagnosis. Upgrade target: stable `geckoview-omni:161.0.20261118180411` (published 2026-11-24; https://mvnrepository.com/artifact/org.mozilla.geckoview/geckoview-omni/161.0.20261118180411). Do not disable extension signature checks. This is a major engine migration, not a drop-in compatibility guarantee. Resolve all dependency, Android SDK/AGP/Kotlin and engine adapter incompatibilities against the actual compiler output; review transitive dependencies/security advisories. Do not suppress tests or relax signing. Preserve application ID, opt-in, pinned XPI and error details. The `fix/eyeblock-signed-install` branch runs compile and app unit tests only; debug and release APK assembly are explicitly disabled even for dispatch until separately approved. No merging or APK release before green verification. A separate later approved device build must test actual signed XPI installation, offline error/retry, fresh install and upgrade, disabled state, normal/private filtering, VPN and playback. CI alone does not establish device end-to-end success.
+
+## Compatibility migration discipline (2026-12-06)
+
+The currently attempted set is GeckoView 161.0.20261118180411, AGP 9.2.0,
+Gradle 9.4.1, Kotlin 2.4.21, KSP 2.3.12, compile SDK 37 and JDK 17.
+It is not yet a verified compatible release set. The 2024 Android Components
+source, Glean 58.1.0 and other runtime dependencies must be aligned against the
+engine's matching upstream release before declaring the migration permanent.
+The local Glean Gradle compatibility adapter preserves metrics generation and
+uses Python 3.11 with glean_parser 13.0 in CI rather than the obsolete Conda
+bootstrap. It must be replaced with a supported upstream implementation when
+aligning the dependency set. Do not blindly upgrade individual versions.
+
+Verification now uses Gradle --continue to collect errors from independent
+modules in a single run; dependent tasks still cannot run if prerequisites
+fail. The exit status remains failing when any requested task fails. The
+public suffix list component regression suite is explicitly enabled and run
+alongside the app compile and unit tests. Warnings-as-errors remains enabled.
+Do not cancel a running verification simply to push speculative changes. Use
+actual compiler diagnostics, batch related fixes, and verify the exact head.
+APK assembly remains disabled on this migration branch. Device tests and
+security validation remain required separately.

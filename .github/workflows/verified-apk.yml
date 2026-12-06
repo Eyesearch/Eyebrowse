@@ -380,7 +380,7 @@ jobs:
       - name: Compile and run app unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew :app:compileEyebrowseDebugKotlin :app:testEyebrowseDebugUnitTest -Pabis=arm64-v8a --stacktrace
+          ./gradlew :app:compileEyebrowseDebugKotlin :app:testEyebrowseDebugUnitTest :lib-publicsuffixlist:testDebugUnitTest -Pabis=arm64-v8a -PeyebrowseVerifyComponents=true --continue --stacktrace
 
       - name: Upload test results
         if: always()
@@ -390,6 +390,8 @@ jobs:
           path: |
             eyebrowse/app/build/test-results/testEyebrowseDebugUnitTest/
             eyebrowse/app/build/reports/tests/testEyebrowseDebugUnitTest/
+            android-components/components/lib/publicsuffixlist/build/test-results/testDebugUnitTest/
+            android-components/components/lib/publicsuffixlist/build/reports/tests/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 14
 
