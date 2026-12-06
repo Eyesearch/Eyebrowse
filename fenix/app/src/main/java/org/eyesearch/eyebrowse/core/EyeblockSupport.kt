@@ -6,6 +6,7 @@ package org.eyesearch.eyebrowse.core
 
 import android.util.Log
 import mozilla.components.concept.engine.Engine
+import mozilla.components.concept.engine.webextension.WebExtension
 
 /**
  * EyeBlock: uBlock Origin, shipped inside the app as a built-in extension.
@@ -23,8 +24,12 @@ object EyeblockSupport {
     /** The id uBlock Origin declares in its own manifest; the engine keys the install on it. */
     const val EXTENSION_ID = "uBlock0@raymondhill.net"
 
-    private const val EXTENSION_URL = "resource://android/assets/extensions/ublock_origin.xpi"
+    // GeckoView's built-in extension loader reads a folder with manifest.json at its root.
+    private const val EXTENSION_URL = "resource://android/assets/extensions/ublock_origin/"
     private const val TAG = "EyeblockSupport"
+
+    @Volatile
+    private var desiredBlockerEnabled = true
 
     /**
      * EyeShield, the small extension of ours that cancels every request to Mozilla inside the
@@ -38,63 +43,67 @@ object EyeblockSupport {
     private const val SHIELD_URL = "resource://android/assets/extensions/eyeshield/"
 
     /**
-     * Installs the bundled blocker once, at startup, and leaves it enabled or disabled to match
-     * the user's switch.
+     * Ensures the bundled blocker is installed at startup and applies the user's switch.
      */
     fun install(engine: Engine, enabled: Boolean, shieldDefault: Boolean = true) {
+        desiredBlockerEnabled = enabled
         installShield(engine, shieldEnabled = shieldDefault)
+        installBlocker(engine)
+    }
+
+    private fun installBlocker(engine: Engine) {
         engine.installBuiltInWebExtension(
             id = EXTENSION_ID,
             url = EXTENSION_URL,
             onSuccess = { extension ->
                 // Blocking is just as relevant in private browsing, and a blocker that stops
                 // working there is the first thing people notice.
-                engine.setAllowedInPrivateBrowsing(extension, allowed = true)
-                // An extension that installs is not always an extension that runs: this engine can
-                // land it disabled, which looks exactly like a blocker that does nothing. Say which
-                // state we want, out loud, every time.
-                if (enabled) {
-                    engine.enableWebExtension(
-                        extension,
-                        onSuccess = { Log.i(TAG, "EyeBlock enabled: ${extension.id}") },
-                        onError = { error -> Log.w(TAG, "EyeBlock could not be enabled: ${error.message}") },
-                    )
-                } else {
-                    engine.disableWebExtension(
-                        extension,
-                        onSuccess = { Log.i(TAG, "EyeBlock disabled: ${extension.id}") },
-                        onError = { error -> Log.w(TAG, "EyeBlock could not be disabled: ${error.message}") },
-                    )
-                }
+                engine.setAllowedInPrivateBrowsing(
+                    extension,
+                    allowed = true,
+                    onError = { error -> Log.w(TAG, "EyeBlock could not be allowed in private browsing", error) },
+                )
+                applyBlockerState(engine, extension)
             },
             onError = { error ->
-                Log.w(TAG, "EyeBlock could not be installed: ${error.message}")
+                Log.e(TAG, "EyeBlock could not be installed", error)
             },
         )
     }
 
     /**
-     * Turns the installed blocker on or off, without restarting anything.
+     * Turns the blocker on or off without restarting, retrying the install if needed.
      */
     fun setEnabled(engine: Engine, enabled: Boolean) {
-        engine.listInstalledWebExtensions(
-            onSuccess = { extensions ->
-                val extension = extensions.firstOrNull { it.id == EXTENSION_ID }
-                if (extension == null) {
-                    Log.w(TAG, "EyeBlock is not installed yet")
-                    return@listInstalledWebExtensions
-                }
-                if (enabled) {
-                    engine.enableWebExtension(extension, onSuccess = { }, onError = { })
-                } else {
-                    engine.disableWebExtension(extension, onSuccess = { }, onError = { })
-                }
-            },
-            onError = { error ->
-                Log.w(TAG, "EyeBlock could not be reached: ${error.message}")
-            },
-        )
+        desiredBlockerEnabled = enabled
+        // ensureBuiltIn also recovers an installation that failed at startup. Its callback reads
+        // the latest choice, so a toggle while the startup install is pending is not lost.
+        installBlocker(engine)
     }
+
+    private fun applyBlockerState(engine: Engine, extension: WebExtension) {
+        val enabled = desiredBlockerEnabled
+        val onSuccess: (WebExtension) -> Unit = { updated ->
+            Log.i(TAG, "EyeBlock ${if (enabled) "enabled" else "disabled"}: ${updated.id}")
+            // An older asynchronous operation may finish after a newer toggle. Reapply the
+            // current choice in that case, rather than leaving the switch and engine out of sync.
+            if (desiredBlockerEnabled != enabled) {
+                applyBlockerState(engine, updated)
+            }
+        }
+        val onError: (Throwable) -> Unit = { error ->
+            Log.e(TAG, "EyeBlock could not be ${if (enabled) "enabled" else "disabled"}", error)
+            if (desiredBlockerEnabled != enabled) {
+                applyBlockerState(engine, extension)
+            }
+        }
+        if (enabled) {
+            engine.enableWebExtension(extension, onSuccess = onSuccess, onError = onError)
+        } else {
+            engine.disableWebExtension(extension, onSuccess = onSuccess, onError = onError)
+        }
+    }
+
     /** Whether EyeShield should run. Stored in the app's own preferences, default on. */
     fun isShieldEnabled(context: android.content.Context): Boolean =
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)

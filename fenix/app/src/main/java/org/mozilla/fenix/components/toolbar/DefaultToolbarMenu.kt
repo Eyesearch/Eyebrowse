@@ -403,7 +403,7 @@ open class DefaultToolbarMenu(
         visibleProvider = ::isOnAWebPage,
     )
 
-    /** Turns the browser's own protection off for this site only; EyeBlock keeps running. */
+    /** Turns the browser's tracking protection off for this site only; EyeBlock keeps running. */
     private val eyeblockSiteItem = BrowserMenuImageText(
         label = context.getString(R.string.eyeblock_turn_off_site),
         imageResource = R.drawable.ic_tracking_protection_disabled,

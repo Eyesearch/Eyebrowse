@@ -40,15 +40,6 @@ class TrackingProtectionPolicyFactory(
             return TrackingProtectionPolicy.none()
         }
 
-        // Eyebrowse: one blocker at a time. EyeBlock is a full content blocker, so when it is on it
-        // does the blocking and the engine's own list stands down. Running both at once means two
-        // blockers cancelling each other's requests, and that is what leaves a video player
-        // spinning and never starting: the ad request is stopped, and so is the stream that comes
-        // with it. With EyeBlock off the engine blocks as it always did.
-        if (settings.eyeblockEnabled) {
-            return TrackingProtectionPolicy.none()
-        }
-
         val trackingProtectionPolicy =
             when {
                 settings.useStrictTrackingProtection -> TrackingProtectionPolicy.strict()
