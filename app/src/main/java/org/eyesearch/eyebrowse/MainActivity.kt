@@ -15,6 +15,13 @@ import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.onboarding.OnboardingScreen
+import org.eyesearch.eyebrowse.onboarding.OnboardingStore
+import org.eyesearch.eyebrowse.core.search.SearchEngines
+import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import org.eyesearch.eyebrowse.history.HistoryRepository
 
 /** One activity, one screen, one browser. */
@@ -26,6 +33,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
+                val onboarding = remember { OnboardingStore(applicationContext) }
+                val engineStore = remember { SearchEngineStore(applicationContext) }
+                var onboarded by remember { mutableStateOf(onboarding.done) }
+                var engineId by remember { mutableStateOf(engineStore.engineId) }
+
                 Surface {
                     val model = remember {
                         BrowserViewModel(
@@ -33,10 +45,31 @@ class MainActivity : ComponentActivity() {
                             history = HistoryRepository(applicationContext),
                         )
                     }
-                    BrowserScreen(
-                        viewModel = model,
-                        downloads = remember { DownloadsRepository(applicationContext) },
-                    )
+                    if (!onboarded) {
+                        OnboardingScreen(
+                            title = getString(R.string.onboarding_search_title),
+                            body = getString(R.string.onboarding_search_body),
+                            selectedId = engineId,
+                            onSelect = { id ->
+                                engineId = id
+                                engineStore.engineId = id
+                            },
+                            onContinue = {
+                                onboarding.done = true
+                                onboarded = true
+                            },
+                            onSkip = {
+                                engineStore.engineId = SearchEngines.DEFAULT.id
+                                onboarding.done = true
+                                onboarded = true
+                            },
+                        )
+                    } else {
+                        BrowserScreen(
+                            viewModel = model,
+                            downloads = remember { DownloadsRepository(applicationContext) },
+                        )
+                    }
                 }
             }
         }
