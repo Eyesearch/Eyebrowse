@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Eyebrowse" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- The splash: our mark, on our paper, and nothing else. -->
+    <style name="Theme.Eyebrowse.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#f7f4ec</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Eyebrowse</item>
+    </style>
 </resources>

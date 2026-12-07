@@ -35,7 +35,7 @@ called **Next** is always the single next thing to do.
 
 The order a person meets the app, in full. Each line is its own step, and each is checked on a phone.
 
-- [ ] 1. Splash: our mark and our name, centred, inside the circle Android 12 masks. Nothing else.
+- [x] 1. Splash: our mark and our name, centred, inside the circle Android 12 masks. Nothing else.
 - [ ] 2. First launch only, page 1 of 4: the default search engine. DuckDuckGo chosen, others offered.
 - [ ] 3. First launch only, page 2 of 4: sign in with Indo Account, with a clear "skip for now".
 - [ ] 4. First launch only, page 3 of 4: what this browser does not do — no tracking, no telemetry, what stays on the phone.
@@ -75,8 +75,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-The startup flow, first line: the splash. Then the four first-launch pages, then the home screen, in
-the order they are written above, because a person meets them in that order.
+Onboarding page 1 of 4: the default search engine, shown on the first launch only, with the choice
+saved. Then pages 2, 3 and 4, then the home screen.
 
 ## How this file is kept
 
