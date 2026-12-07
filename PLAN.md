@@ -25,6 +25,7 @@ called **Next** is always the single next thing to do.
 - [x] The house layout: folders as packages, Compose screens, one job per file
 - [x] Menu drawer with its page list, and the shared page shell
 - [x] History: a visit is recorded, listed under menu/history, and cleared from menu/data
+- [x] Downloads: a file offered by a page is handed to the phone's download manager and listed
 
 ### In progress
 
@@ -59,7 +60,6 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ### Not started
 
-- [ ] Downloads: start, track, list
 - [ ] Private mode: no history, no cookies kept
 - [ ] Settings pages filled: search engine, theme, language, homepage, clear data
 - [ ] Menu pages filled: favorites, history, downloads, privacy, security, data, about, contact, legal
@@ -75,9 +75,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-Move bookmarks onto a repository, the way history now is, so no screen touches a store. One step,
-green, then downloads. The startup flow and the home screen come after downloads, in the order they
-are written above, because a person meets them in that order.
+The startup flow, first line: the splash. Then the four first-launch pages, then the home screen, in
+the order they are written above, because a person meets them in that order.
 
 ## How this file is kept
 

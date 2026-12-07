@@ -23,6 +23,7 @@ import org.eyesearch.eyebrowse.browser.page.PageHost
 import org.eyesearch.eyebrowse.browser.page.PageSettings
 import org.eyesearch.eyebrowse.browser.tabs.TabsStrip
 import org.eyesearch.eyebrowse.core.util.Constants
+import org.eyesearch.eyebrowse.downloads.DownloadsRepository
 
 /** The whole browser: the bar, the page, the strip. */
 @SuppressLint("SetJavaScriptEnabled")
@@ -30,6 +31,7 @@ import org.eyesearch.eyebrowse.core.util.Constants
 fun BrowserScreen(
     viewModel: org.eyesearch.eyebrowse.browser.BrowserViewModel,
     settings: PageSettings = PageSettings(),
+    downloads: DownloadsRepository? = null,
 ) {
     val context = LocalContext.current
     val webView = remember {
@@ -38,6 +40,14 @@ fun BrowserScreen(
             this.settings.javaScriptEnabled = settings.javaScript
             this.settings.domStorageEnabled = settings.domStorage
             this.settings.useWideViewPort = settings.wideViewport
+            setDownloadListener { url, _, contentDisposition, mimeType, _ ->
+                val name = contentDisposition
+                    ?.substringAfter("filename=", "")
+                    ?.trim('"')
+                    .orEmpty()
+                    .ifBlank { url.substringAfterLast('/') }
+                downloads?.start(url, name)
+            }
             loadUrl(Constants.HOME)
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
+import org.eyesearch.eyebrowse.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.history.HistoryRepository
 
 /** One activity, one screen, one browser. */
@@ -29,7 +30,10 @@ class MainActivity : ComponentActivity() {
                             history = HistoryRepository(applicationContext),
                         )
                     }
-                    BrowserScreen(viewModel = model)
+                    BrowserScreen(
+                        viewModel = model,
+                        downloads = remember { DownloadsRepository(applicationContext) },
+                    )
                 }
             }
         }
