@@ -1,0 +1,72 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.eyesearch.eyebrowse.browser
+
+import android.annotation.SuppressLint
+import android.webkit.WebView
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.weight
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import org.eyesearch.eyebrowse.browser.addressbar.AddressBar
+import org.eyesearch.eyebrowse.browser.addressbar.AddressBarState
+import org.eyesearch.eyebrowse.browser.page.PageHost
+import org.eyesearch.eyebrowse.browser.page.PageSettings
+import org.eyesearch.eyebrowse.browser.tabs.TabsStrip
+import org.eyesearch.eyebrowse.core.util.Constants
+
+/** The whole browser: the bar, the page, the strip. */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun BrowserScreen(
+    viewModel: org.eyesearch.eyebrowse.browser.BrowserViewModel,
+    settings: PageSettings = PageSettings(),
+) {
+    val context = LocalContext.current
+    val webView = remember {
+        WebView(context).apply {
+            settings.javaScriptEnabled = settings.javaScript
+            settings.domStorageEnabled = settings.domStorage
+            settings.useWideViewPort = settings.wideViewport
+            loadUrl(Constants.HOME)
+        }
+    }
+    var bar by remember { mutableStateOf(AddressBarState(text = Constants.HOME)) }
+    var tabCount by remember { mutableStateOf(1) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        AddressBar(
+            state = bar,
+            onTextChange = { bar = bar.copy(text = it) },
+            onGo = { input ->
+                viewModel.resolve(input)?.let { url ->
+                    webView.loadUrl(url)
+                    bar = bar.copy(text = url)
+                }
+            },
+        )
+        PageHost(
+            webView = webView,
+            modifier = Modifier.weight(1f),
+            onTitle = { title -> viewModel.onNavigated(webView.url.orEmpty(), title) },
+            onUrl = { url -> bar = bar.copy(text = url) },
+        )
+        TabsStrip(
+            tabCount = tabCount,
+            onBack = { if (webView.canGoBack()) webView.goBack() },
+            onNewTab = {
+                tabCount = viewModel.newTab()
+                webView.loadUrl(Constants.HOME)
+            },
+            onShowTabs = { tabCount = viewModel.state.tabCount },
+        )
+    }
+}

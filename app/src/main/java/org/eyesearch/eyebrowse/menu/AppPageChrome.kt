@@ -1,0 +1,28 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.eyesearch.eyebrowse.menu
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+/** Every menu and settings page wears this, so they cannot drift apart. */
+@Composable
+fun AppPageChrome(
+    title: String,
+    body: String,
+    content: @Composable () -> Unit = {},
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text(text = title, style = MaterialTheme.typography.headlineSmall)
+        Text(text = body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+        content()
+    }
+}

@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Eyebrowse" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="colorPrimary">#b3400f</item>
-    </style>
+    <style name="Theme.Eyebrowse" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

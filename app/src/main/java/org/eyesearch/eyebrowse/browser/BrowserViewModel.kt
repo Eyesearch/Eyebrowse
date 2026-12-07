@@ -1,0 +1,48 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.eyesearch.eyebrowse.browser
+
+import androidx.lifecycle.ViewModel
+import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
+import org.eyesearch.eyebrowse.core.address.AddressParser
+import org.eyesearch.eyebrowse.core.util.Constants
+
+/** Holds the browser state and the tab list. Screens read this, never a store. */
+class BrowserViewModel(
+    private val tabs: TabsRepository = TabsRepository(),
+) : ViewModel() {
+
+    var state: BrowserState = BrowserState()
+        private set
+
+    fun onTextChanged(text: String) {
+        state = state.copy(address = text)
+    }
+
+    fun onNavigated(url: String, title: String) {
+        tabs.rename(tabs.current().id, title, url)
+        state = state.copy(
+            address = url,
+            title = title,
+            tabCount = tabs.all().size,
+        )
+    }
+
+    fun resolve(input: String): String? = AddressParser.toUrl(input, Constants.SEARCH_TEMPLATE)
+
+    fun newTab(): Int {
+        tabs.open()
+        state = state.copy(tabCount = tabs.all().size, address = Constants.HOME)
+        return tabs.all().size
+    }
+
+    fun closeTab(id: String): Int {
+        tabs.close(id)
+        state = state.copy(tabCount = tabs.all().size)
+        return tabs.all().size
+    }
+
+    fun tabTitles(): List<String> = tabs.all().map { it.title.ifBlank { it.url.ifBlank { "New tab" } } }
+}
