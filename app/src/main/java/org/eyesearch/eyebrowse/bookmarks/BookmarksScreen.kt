@@ -4,11 +4,27 @@
 
 package org.eyesearch.eyebrowse.bookmarks
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import org.eyesearch.eyebrowse.menu.AppPageChrome
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
+/** Saved pages, newest first. */
 @Composable
-fun BookmarksScreen() = AppPageChrome(
-    title = "Bookmarks",
-    body = "Saved pages.",
-)
+fun BookmarksScreen(items: List<String>, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        item { Text(text = "Bookmarks", style = MaterialTheme.typography.headlineSmall) }
+        if (items.isEmpty()) {
+            item { Text(text = "Nothing saved yet.", modifier = Modifier.padding(top = 8.dp)) }
+        } else {
+            items(items) { entry ->
+                Text(text = entry, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 6.dp))
+            }
+        }
+    }
+}
