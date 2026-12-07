@@ -37,9 +37,9 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 - [x] 1. Splash: our mark and our name, centred, inside the circle Android 12 masks. Nothing else.
 - [x] 2. First launch only, page 1 of 4: the default search engine. DuckDuckGo chosen, others offered.
-- [ ] 3. First launch only, page 2 of 4: sign in with Indo Account, with a clear "skip for now".
-- [ ] 4. First launch only, page 3 of 4: what this browser does not do — no tracking, no telemetry, what stays on the phone.
-- [ ] 5. First launch only, page 4 of 4: the pinned apps, explained, with the option to change them later.
+- [x] 3. First launch only, page 2 of 4: sign in with Indo Account, with a clear "skip for now".
+- [x] 4. First launch only, page 3 of 4: what this browser does not do — no tracking, no telemetry, what stays on the phone.
+- [x] 5. First launch only, page 4 of 4: the pinned apps, explained, with the option to change them later.
 - [ ] 6. Every launch after that: splash, then straight to the home screen. No onboarding again.
 - [ ] 7. The four pages carry our own artwork and our own words. No borrowed picture, no borrowed logo.
       The words are already taken across from the fork's screens, word for word, and adapted to us.
@@ -75,8 +75,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-Onboarding page 2 of 4: sign in with Indo Account, with a clear "skip for now" that never blocks the
-browser. Then pages 3 and 4, then the home screen.
+The home screen: the lockup, the address bar, the pinned tiles with long press, and recently visited
+under them. Then the real Indo Account sign-in, which page 2 currently only offers.
 
 ## How this file is kept
 

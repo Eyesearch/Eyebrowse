@@ -15,7 +15,7 @@ import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
-import org.eyesearch.eyebrowse.onboarding.OnboardingScreen
+import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
 import org.eyesearch.eyebrowse.onboarding.OnboardingStore
 import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
@@ -46,20 +46,16 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     if (!onboarded) {
-                        OnboardingScreen(
-                            title = getString(R.string.onboarding_search_title),
-                            body = getString(R.string.onboarding_search_body),
-                            selectedId = engineId,
-                            onSelect = { id ->
+                        OnboardingFlow(
+                            engineId = engineId,
+                            onEngineSelected = { id ->
                                 engineId = id
                                 engineStore.engineId = id
                             },
-                            onContinue = {
-                                onboarding.done = true
-                                onboarded = true
-                            },
-                            onSkip = {
-                                engineStore.engineId = SearchEngines.DEFAULT.id
+                            onFinished = {
+                                if (engineId.isBlank()) {
+                                    engineStore.engineId = SearchEngines.DEFAULT.id
+                                }
                                 onboarding.done = true
                                 onboarded = true
                             },
