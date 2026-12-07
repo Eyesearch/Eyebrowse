@@ -41,6 +41,9 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [ ] 5. First launch only, page 4 of 4: the pinned apps, explained, with the option to change them later.
 - [ ] 6. Every launch after that: splash, then straight to the home screen. No onboarding again.
 - [ ] 7. The four pages carry our own artwork and our own words. No borrowed picture, no borrowed logo.
+      The words are already taken across from the fork's screens, word for word, and adapted to us.
+      The fork's own onboarding images are four small strips, three of them identical and one 826x6,
+      so they are not artwork worth keeping: ours will be drawn.
 - [ ] 8. Skipping sign-in never blocks the browser. The account is an offer, not a gate.
 
 ### Home screen — must not be missed

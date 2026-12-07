@@ -12,4 +12,17 @@
     <string name="bookmark_saved">Saved to bookmarks</string>
     <string name="bookmark_removed">Removed from bookmarks</string>
     <string name="no_bookmarks">No bookmarks yet</string>
+    <!-- Onboarding, taken word for word from the fork's screens and made ours -->
+    <string name="onboarding_welcome_title">Welcome to a more personal internet</string>
+    <string name="onboarding_welcome_body">More colours. Better privacy. Same commitment to people over profits.</string>
+    <string name="onboarding_sync_title">Switching screens is easier than ever</string>
+    <string name="onboarding_sync_body">Pick up where you left off with tabs from other devices now on your homepage.</string>
+    <string name="onboarding_search_title">Your search, your choice</string>
+    <string name="onboarding_search_body">DuckDuckGo is chosen for you. Change it here, and it stays changed.</string>
+    <string name="onboarding_pinned_title">The apps you open every day</string>
+    <string name="onboarding_pinned_body">They sit on the home screen, one tap away. Long press to change one.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_sign_in">Sign in</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_close">Close</string>
 </resources>
