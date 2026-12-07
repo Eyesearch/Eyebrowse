@@ -9,9 +9,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.remember
 import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
+import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
+import org.eyesearch.eyebrowse.history.HistoryRepository
 
 /** One activity, one screen, one browser. */
 class MainActivity : ComponentActivity() {
@@ -21,7 +23,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface {
-                    BrowserScreen(viewModel = viewModel<BrowserViewModel>())
+                    val model = remember {
+                        BrowserViewModel(
+                            tabs = TabsRepository(),
+                            history = HistoryRepository(applicationContext),
+                        )
+                    }
+                    BrowserScreen(viewModel = model)
                 }
             }
         }

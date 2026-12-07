@@ -5,6 +5,7 @@
 package org.eyesearch.eyebrowse.browser
 
 import androidx.lifecycle.ViewModel
+import org.eyesearch.eyebrowse.history.HistoryRepository
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.core.address.AddressParser
 import org.eyesearch.eyebrowse.core.util.Constants
@@ -12,6 +13,7 @@ import org.eyesearch.eyebrowse.core.util.Constants
 /** Holds the browser state and the tab list. Screens read this, never a store. */
 class BrowserViewModel(
     private val tabs: TabsRepository = TabsRepository(),
+    private val history: HistoryRepository? = null,
 ) : ViewModel() {
 
     var state: BrowserState = BrowserState()
@@ -23,6 +25,7 @@ class BrowserViewModel(
 
     fun onNavigated(url: String, title: String) {
         tabs.rename(tabs.current().id, title, url)
+        history?.record(title, url)
         state = state.copy(
             address = url,
             title = title,
