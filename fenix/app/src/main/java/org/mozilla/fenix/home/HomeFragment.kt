@@ -1189,7 +1189,11 @@ class HomeFragment : Fragment() {
             else -> ColorStateList.valueOf(color)
         }
 
-        binding.wordmarkText.imageTintList = tintColor
+        // Eyebrowse: the name is a TextView now, so it takes a text colour rather than an image tint.
+        tintColor?.let { binding.wordmarkText.setTextColor(it) }
+            ?: binding.wordmarkText.setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.fx_mobile_text_color_primary),
+            )
         binding.privateBrowsingButton.imageTintList = tintColor
     }
 
