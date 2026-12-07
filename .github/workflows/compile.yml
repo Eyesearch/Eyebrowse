@@ -1,0 +1,21 @@
+name: Compile
+
+on:
+  push:
+    branches: [eyebrowse-app]
+  pull_request:
+    branches: [eyebrowse-app]
+
+jobs:
+  compile:
+    name: Assemble the app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Assemble debug
+        run: ./gradlew :app:assembleDebug --no-daemon 2>&1 | tail -40 || gradle :app:assembleDebug --no-daemon 2>&1 | tail -40
