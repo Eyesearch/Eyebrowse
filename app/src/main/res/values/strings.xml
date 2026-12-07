@@ -5,4 +5,7 @@
     <string name="search_url">https://duckduckgo.com/?q=%s</string>
     <string name="back">Back</string>
     <string name="home">Home</string>
+    <string name="new_tab">New tab</string>
+    <string name="tabs">Tabs</string>
+    <string name="close_tab">Close this tab</string>
 </resources>
