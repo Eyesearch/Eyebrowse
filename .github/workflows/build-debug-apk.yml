@@ -4,16 +4,9 @@ name: Build APKs
 # release was the slowest part of the day, and the compile check below catches what the APK build
 # was catching anyway.
 on:
+  # Eyebrowse: APK builds are off until the rename audit is finished. A build from half-renamed
+  # code is a phone full of surprises. Restore the apk-* tag trigger when the audit is green.
   workflow_dispatch:
-  # Dispatch is refused for the app token, so a tag is how we ask for a build by hand: push a tag
-  # named apk-* and this runs. Nothing else triggers it.
-  push:
-    tags:
-      - 'apk-*'
-
-concurrency:
-  group: build-debug-apk-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
