@@ -8,7 +8,8 @@ import android.annotation.SuppressLint
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +34,10 @@ fun BrowserScreen(
     val context = LocalContext.current
     val webView = remember {
         WebView(context).apply {
-            settings.javaScriptEnabled = settings.javaScript
-            settings.domStorageEnabled = settings.domStorage
-            settings.useWideViewPort = settings.wideViewport
+            // the WebView's own settings object, which shares the name with our PageSettings
+            this.settings.javaScriptEnabled = settings.javaScript
+            this.settings.domStorageEnabled = settings.domStorage
+            this.settings.useWideViewPort = settings.wideViewport
             loadUrl(Constants.HOME)
         }
     }
@@ -55,7 +57,7 @@ fun BrowserScreen(
         )
         PageHost(
             webView = webView,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             onTitle = { title -> viewModel.onNavigated(webView.url.orEmpty(), title) },
             onUrl = { url -> bar = bar.copy(text = url) },
         )
