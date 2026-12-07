@@ -67,6 +67,20 @@
             android:layout_weight="1" />
 
         <Button
+            android:id="@+id/bookmarkButton"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="☆" />
+
+        <Button
+            android:id="@+id/bookmarksListButton"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/bookmarks" />
+
+        <Button
             android:id="@+id/tabsButton"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"

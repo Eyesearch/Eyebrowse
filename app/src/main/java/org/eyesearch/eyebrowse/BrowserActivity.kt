@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.webkit.WebView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import org.eyesearch.eyebrowse.databinding.ActivityBrowserBinding
@@ -22,10 +23,12 @@ class BrowserActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBrowserBinding
     private val tabs = mutableListOf<Tab>()
+    private lateinit var bookmarks: Bookmarks
     private var current: Tab? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        bookmarks = Bookmarks(this)
         binding = ActivityBrowserBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -41,6 +44,8 @@ class BrowserActivity : AppCompatActivity() {
         binding.backButton.setOnClickListener { goBack() }
         binding.newTabButton.setOnClickListener { newTab() }
         binding.tabsButton.setOnClickListener { showTabs() }
+        binding.bookmarkButton.setOnClickListener { toggleBookmark() }
+        binding.bookmarksListButton.setOnClickListener { showBookmarks() }
 
         if (savedInstanceState == null) {
             newTab(load = intent?.data?.toString() ?: HOME)
@@ -127,6 +132,35 @@ class BrowserActivity : AppCompatActivity() {
                 current?.let { closeTab(it) }
             }
             .setPositiveButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun toggleBookmark() {
+        val tab = current ?: return
+        val url = tab.webView.url ?: tab.url
+        if (url.isBlank()) {
+            return
+        }
+        val saved = bookmarks.toggle(tab.webView.title.orEmpty().ifBlank { tab.title }, url)
+        binding.bookmarkButton.text = if (saved) "★" else "☆"
+        Toast.makeText(
+            this,
+            getString(if (saved) R.string.bookmark_saved else R.string.bookmark_removed),
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+
+    private fun showBookmarks() {
+        val items = bookmarks.all()
+        if (items.isEmpty()) {
+            Toast.makeText(this, R.string.no_bookmarks, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = items.map { "${it.title}\n${it.url}" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.bookmarks))
+            .setItems(labels) { _, which -> go(items[which].url) }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
