@@ -24,14 +24,14 @@ called **Next** is always the single next thing to do.
 - [x] Bookmarks: save, remove, list, open
 - [x] The house layout: folders as packages, Compose screens, one job per file
 - [x] Menu drawer with its page list, and the shared page shell
+- [x] History: a visit is recorded, listed under menu/history, and cleared from menu/data
 
 ### In progress
 
-- [ ] Bookmarks and history written through the repository, not from the screen
+- [ ] Bookmarks written through the repository, the way history now is
 
 ### Not started
 
-- [ ] History: record a visit, list it, clear it
 - [ ] Downloads: start, track, list
 - [ ] Private mode: no history, no cookies kept
 - [ ] Settings pages filled: search engine, theme, language, homepage, clear data
@@ -46,8 +46,8 @@ called **Next** is always the single next thing to do.
 
 ## Next
 
-Fill history, end to end: record a visit when a page finishes, list it under menu/history, clear it
-from menu/data. One step, green, then the phone.
+Move bookmarks onto a repository, the way history now is, so no screen touches a store. One step,
+green, then downloads.
 
 ## How this file is kept
 
