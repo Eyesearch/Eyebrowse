@@ -75,8 +75,9 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-The real Indo Account sign-in, which onboarding page 2 currently only offers, then the settings pages
-one by one.
+The token handover: the deep link back from the account service, so a real sign-in can complete. The
+client itself is written and reaches /api/v1/app/sync/status; what is missing is the way a token gets
+into the app.
 
 ## How this file is kept
 
