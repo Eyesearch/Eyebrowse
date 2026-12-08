@@ -66,7 +66,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [ ] Tab switcher as a grid, instead of the plain list
 - [ ] Onboarding: the four first-launch pages
 - [ ] Home screen: pinned tiles, recent, the lockup
-- [ ] Indo Account: sign in, sign out, session store wired
+- [x] Indo Account: the client, the deep link back, and the token kept encrypted
+- [ ] Indo Account: the sign-in button opens the account page, and sign out clears everything
 - [ ] Sync: bookmarks, then history, switched on separately
 - [ ] Search suggestions in the bar
 - [ ] Home screen: quick links and our mark
@@ -75,9 +76,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-The token handover: the deep link back from the account service, so a real sign-in can complete. The
-client itself is written and reaches /api/v1/app/sync/status; what is missing is the way a token gets
-into the app.
+The sign-in button: open the account page in a tab, so the deep link has somewhere to come back from.
+Then sign out, which must clear the token, the history and the cache it left behind.
 
 ## How this file is kept
 
