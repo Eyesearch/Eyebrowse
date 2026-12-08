@@ -23,6 +23,7 @@ import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
 import org.eyesearch.eyebrowse.onboarding.OnboardingStore
 import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
+import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -124,6 +125,7 @@ class MainActivity : ComponentActivity() {
                                 startUrl = null
                             },
                             onAdd = { app -> pinned.add(app) },
+                            onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
                             onOpenMenu = { showMenu = true },
                         )
                     } else {

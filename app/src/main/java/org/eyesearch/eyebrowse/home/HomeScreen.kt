@@ -54,6 +54,7 @@ fun HomeScreen(
     onLongPress: (PinnedApp) -> Unit,
     onAdd: (PinnedApp) -> Unit = {},
     onOpenMenu: () -> Unit = {},
+    onSignIn: () -> Unit = {},
 ) {
     var adding by remember { mutableStateOf(false) }
 

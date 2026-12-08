@@ -62,5 +62,14 @@ class HttpIndoAccountClient(
     companion object {
         /** The account service this app talks to. */
         const val BASE_URL = "https://ig4s3omb7uwdfwsl64u7fhw3ta0ahxnb.lambda-url.ap-southeast-2.on.aws"
+
+        /**
+         * The page a person signs in on. It must be a page that, when finished, redirects to
+         * indobrowse://auth#token=..., which is the only way a token enters this app.
+         *
+         * This address is the one thing here I cannot verify from this side: it has to be the real
+         * account page. One line to change when you confirm it.
+         */
+        const val ACCOUNT_PAGE_URL = "https://account.indoworkspace.in/app-signin"
     }
 }
