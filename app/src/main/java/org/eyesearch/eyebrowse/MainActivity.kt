@@ -15,6 +15,9 @@ import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.home.HomeScreen
+import org.eyesearch.eyebrowse.home.PinnedApp
+import org.eyesearch.eyebrowse.home.PinnedAppsRepository
 import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
 import org.eyesearch.eyebrowse.onboarding.OnboardingStore
 import org.eyesearch.eyebrowse.core.search.SearchEngines
@@ -37,6 +40,7 @@ class MainActivity : ComponentActivity() {
                 val engineStore = remember { SearchEngineStore(applicationContext) }
                 var onboarded by remember { mutableStateOf(onboarding.done) }
                 var engineId by remember { mutableStateOf(engineStore.engineId) }
+                var startUrl by remember { mutableStateOf<String?>(null) }
 
                 Surface {
                     val model = remember {
@@ -58,6 +62,20 @@ class MainActivity : ComponentActivity() {
                                 }
                                 onboarding.done = true
                                 onboarded = true
+                            },
+                        )
+                    } else if (startUrl == null) {
+                        val pinned = remember { PinnedAppsRepository(applicationContext) }
+                        val tiles = remember { pinned.all() }
+                        val recent = remember { HistoryRepository(applicationContext).all().map { it.title } }
+                        HomeScreen(
+                            appName = getString(R.string.app_name),
+                            tiles = tiles,
+                            recent = recent,
+                            onOpen = { url -> startUrl = url.ifBlank { "" } },
+                            onLongPress = { tile ->
+                                pinned.remove(tile.url)
+                                startUrl = null
                             },
                         )
                     } else {

@@ -1,0 +1,111 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.eyesearch.eyebrowse.home
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import org.eyesearch.eyebrowse.R
+
+/**
+ * The home screen: who we are, where to type, the tiles, and where you have been.
+ *
+ * The name is text, not a picture, so no merge or flavour can put somebody else's name here.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun HomeScreen(
+    appName: String,
+    tiles: List<PinnedApp>,
+    recent: List<String>,
+    onOpen: (String) -> Unit,
+    onLongPress: (PinnedApp) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(id = R.mipmap.ic_launcher),
+                contentDescription = null,
+                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)),
+            )
+            Text(
+                text = appName,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth().height(48.dp).padding(top = 16.dp),
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 2.dp,
+        ) {
+            TextButton(onClick = { onOpen("") }, modifier = Modifier.fillMaxSize()) {
+                Text("Search or enter address")
+            }
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(tiles) { tile ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    tonalElevation = 2.dp,
+                    modifier = Modifier.height(72.dp).combinedClickable(
+                        onClick = { onOpen(tile.url) },
+                        onLongClick = { onLongPress(tile) },
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(8.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(text = tile.name, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+
+        Text(
+            text = "Recently visited",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 24.dp),
+        )
+        if (recent.isEmpty()) {
+            Text(text = "Nothing visited yet.", modifier = Modifier.padding(top = 8.dp))
+        } else {
+            recent.take(5).forEach { entry ->
+                Text(text = entry, modifier = Modifier.padding(vertical = 4.dp))
+            }
+        }
+    }
+}
