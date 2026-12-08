@@ -53,9 +53,9 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [x] The address bar, ready to type, above the pinned apps
 - [x] Pinned apps: a grid of tiles, our own defaults, each one an icon and a name
 - [x] Long press a tile to change or remove it
-- [ ] Add a tile: from the current page, or from a list of suggestions
+- [x] Add a tile: a name and an address, from the home screen
 - [x] Recently visited, under the tiles, from history
-- [ ] The drawer, opening from the left, listing every page
+- [x] The drawer, opened from the home screen, listing every page
 - [x] Empty states written as sentences, never a blank area
 
 ### Not started
@@ -75,8 +75,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-Adding a tile from the current page, and the drawer on the home screen. Then the real Indo Account
-sign-in, which onboarding page 2 currently only offers.
+The real Indo Account sign-in, which onboarding page 2 currently only offers, then the settings pages
+one by one.
 
 ## How this file is kept
 

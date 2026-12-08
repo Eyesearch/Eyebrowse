@@ -16,6 +16,7 @@ import org.eyesearch.eyebrowse.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.home.HomeScreen
+import org.eyesearch.eyebrowse.menu.MenuDrawer
 import org.eyesearch.eyebrowse.home.PinnedApp
 import org.eyesearch.eyebrowse.home.PinnedAppsRepository
 import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
@@ -68,6 +69,28 @@ class MainActivity : ComponentActivity() {
                         val pinned = remember { PinnedAppsRepository(applicationContext) }
                         val tiles = remember { pinned.all() }
                         val recent = remember { HistoryRepository(applicationContext).all().map { it.title } }
+                        var showMenu by remember { mutableStateOf(false) }
+                        if (showMenu) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { showMenu = false },
+                                title = { androidx.compose.material3.Text("Menu") },
+                                text = {
+                                    MenuDrawer(
+                                        onOpen = { route ->
+                                            showMenu = false
+                                            if (route == "settings") {
+                                                startUrl = null
+                                            }
+                                        },
+                                    )
+                                },
+                                confirmButton = {
+                                    androidx.compose.material3.Button(onClick = { showMenu = false }) {
+                                        androidx.compose.material3.Text("Close")
+                                    }
+                                },
+                            )
+                        }
                         HomeScreen(
                             appName = getString(R.string.app_name),
                             tiles = tiles,
@@ -77,6 +100,8 @@ class MainActivity : ComponentActivity() {
                                 pinned.remove(tile.url)
                                 startUrl = null
                             },
+                            onAdd = { app -> pinned.add(app) },
+                            onOpenMenu = { showMenu = true },
                         )
                     } else {
                         BrowserScreen(
