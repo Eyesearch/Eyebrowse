@@ -5,29 +5,43 @@
 package org.eyesearch.eyebrowse.profile.auth
 
 import android.content.Context
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 
 /**
- * The Indo Account token, in the app's own storage.
+ * The Indo Account token, encrypted at rest by the phone's own key.
  *
- * The token is never logged and never written anywhere else. A 401 means the session is over, and
- * the screen goes back to "sign in", not to an error the person has to interpret.
+ * The token is never logged, never put in a URL and never written anywhere else. If the encrypted
+ * store cannot be opened, we fall back to "not signed in" rather than writing the token in the clear.
  */
 class AuthSessionStore(context: Context) {
-    private val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
+
+    private val prefs = runCatching {
+        val key = MasterKey.Builder(context)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+        EncryptedSharedPreferences.create(
+            context,
+            "auth_encrypted",
+            key,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+        )
+    }.getOrNull()
 
     var token: String?
-        get() = prefs.getString("token", null)
+        get() = prefs?.getString("token", null)
         set(value) {
             if (value == null) {
-                prefs.edit().remove("token").apply()
+                prefs?.edit()?.remove("token")?.apply()
             } else {
-                prefs.edit().putString("token", value).apply()
+                prefs?.edit()?.putString("token", value)?.apply()
             }
         }
 
     fun isSignedIn(): Boolean = !token.isNullOrBlank()
 
     fun signOut() {
-        prefs.edit().clear().apply()
+        prefs?.edit()?.clear()?.apply()
     }
 }

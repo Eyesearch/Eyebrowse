@@ -22,6 +22,7 @@ import org.eyesearch.eyebrowse.home.PinnedAppsRepository
 import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
 import org.eyesearch.eyebrowse.onboarding.OnboardingStore
 import org.eyesearch.eyebrowse.core.search.SearchEngines
+import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,10 +32,32 @@ import org.eyesearch.eyebrowse.history.HistoryRepository
 /** One activity, one screen, one browser. */
 class MainActivity : ComponentActivity() {
 
+    /**
+     * The account service hands the token back through indobrowse://auth, in the fragment.
+     *
+     * A fragment is used on purpose: a query string is written to history and to logs by things we
+     * do not control, a fragment is not. The token is stored, then the fragment is dropped.
+     */
+    private fun consumeAuthLink(intent: android.content.Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme != "indobrowse" || uri.host != "auth") {
+            return
+        }
+        val token = uri.fragment
+            ?.split("&")
+            ?.firstOrNull { it.startsWith("token=") }
+            ?.substringAfter("token=")
+        if (!token.isNullOrBlank()) {
+            AuthSessionStore(applicationContext).token = token
+        }
+        intent.data = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // the splash is the system's own, so it cannot be cut or drawn wrong by us
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        consumeAuthLink(intent)
         setContent {
             MaterialTheme {
                 val onboarding = remember { OnboardingStore(applicationContext) }
@@ -114,3 +137,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
