@@ -23,6 +23,7 @@ import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
 import org.eyesearch.eyebrowse.onboarding.OnboardingStore
 import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
+import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
@@ -89,6 +90,16 @@ class MainActivity : ComponentActivity() {
                                 onboarded = true
                             },
                         )
+                    } else if (startUrl == "profile") {
+                        val session = remember { AuthSessionStore(applicationContext) }
+                        ProfileScreen(
+                            signedIn = session.isSignedIn(),
+                            onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
+                            onSignOut = {
+                                session.signOut()
+                                startUrl = null
+                            },
+                        )
                     } else if (startUrl == null) {
                         val pinned = remember { PinnedAppsRepository(applicationContext) }
                         val tiles = remember { pinned.all() }
@@ -102,9 +113,7 @@ class MainActivity : ComponentActivity() {
                                     MenuDrawer(
                                         onOpen = { route ->
                                             showMenu = false
-                                            if (route == "settings") {
-                                                startUrl = null
-                                            }
+                                            startUrl = route
                                         },
                                     )
                                 },

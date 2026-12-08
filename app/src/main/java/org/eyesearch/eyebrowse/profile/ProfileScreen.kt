@@ -21,8 +21,10 @@ fun ProfileScreen(signedIn: Boolean, onSignIn: () -> Unit, onSignOut: () -> Unit
         "Not signed in. Browsing works without an account, and always will."
     },
 ) {
-    Text(
-        text = if (signedIn) "Sign out" else "Sign in with Indo Account",
+    androidx.compose.material3.Button(
+        onClick = if (signedIn) onSignOut else onSignIn,
         modifier = Modifier.padding(top = 16.dp),
-    )
+    ) {
+        Text(if (signedIn) "Sign out" else "Sign in with Indo Account")
+    }
 }
