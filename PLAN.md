@@ -62,7 +62,7 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 - [ ] Private mode: no history, no cookies kept
 - [ ] Settings pages filled: search engine, theme, language, homepage, clear data
-- [ ] Menu pages filled: favorites, history, downloads, privacy, security, data, about, contact, legal
+- [x] Menu pages filled: favorites, history, downloads, privacy, security, data, about, contact, legal
 - [ ] Tab switcher as a grid, instead of the plain list
 - [ ] Onboarding: the four first-launch pages
 - [ ] Home screen: pinned tiles, recent, the lockup
@@ -76,8 +76,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ## Next
 
-The menu pages themselves: about, privacy, security, data, contact, legal, favorites. Each one is a
-screen that exists as a shell and needs its real content. Then settings, one page at a time.
+Settings, one page at a time, starting with the search engine, which the onboarding page already
+chooses and the settings page must be able to change later.
 
 ## How this file is kept
 

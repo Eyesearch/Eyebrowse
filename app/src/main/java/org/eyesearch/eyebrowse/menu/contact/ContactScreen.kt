@@ -10,5 +10,7 @@ import org.eyesearch.eyebrowse.menu.AppPageChrome
 @Composable
 fun ContactScreen() = AppPageChrome(
     title = "Contact",
-    body = "How to reach us.",
-)
+    body = "Write to us at contact@indobiz.in. We read everything, and we answer in the language you write in.",
+) {
+
+}

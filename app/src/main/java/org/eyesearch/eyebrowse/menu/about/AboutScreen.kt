@@ -10,5 +10,7 @@ import org.eyesearch.eyebrowse.menu.AppPageChrome
 @Composable
 fun AboutScreen() = AppPageChrome(
     title = "About",
-    body = "Eyebrowse, our own browser.",
-)
+    body = "Eyebrowse is a browser built by Indo Workspace, in India, for Indian users. It is our own app: our name, our mark, our screens. The engine that draws pages is Android's own WebView.",
+) {
+
+}

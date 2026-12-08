@@ -10,5 +10,7 @@ import org.eyesearch.eyebrowse.menu.AppPageChrome
 @Composable
 fun LegalScreen() = AppPageChrome(
     title = "Legal",
-    body = "Licences and terms.",
-)
+    body = "This app is built on open source. The engine is Android's WebView, licensed by Google. Parts of the codebase this project began from are used under the Mozilla Public License 2.0, and that licence notice is kept in every file it applies to. The full list of licences ships with the app.",
+) {
+
+}
