@@ -26,6 +26,8 @@ import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineScreen
+import org.eyesearch.eyebrowse.settings.theme.ThemePreferences
+import org.eyesearch.eyebrowse.settings.theme.ThemeScreen
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,7 +64,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         consumeAuthLink(intent)
         setContent {
-            MaterialTheme {
+            val themePrefs = remember { ThemePreferences(applicationContext) }
+            var mode by remember { mutableStateOf(themePrefs.mode) }
+            val dark = when (mode) {
+                "dark" -> true
+                "light" -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            MaterialTheme(
+                colorScheme = if (dark) {
+                    androidx.compose.material3.darkColorScheme()
+                } else {
+                    androidx.compose.material3.lightColorScheme()
+                },
+            ) {
                 val onboarding = remember { OnboardingStore(applicationContext) }
                 val engineStore = remember { SearchEngineStore(applicationContext) }
                 var onboarded by remember { mutableStateOf(onboarding.done) }
@@ -89,6 +104,14 @@ class MainActivity : ComponentActivity() {
                                 }
                                 onboarding.done = true
                                 onboarded = true
+                            },
+                        )
+                    } else if (startUrl == "settings/theme") {
+                        ThemeScreen(
+                            mode = mode,
+                            onSelect = { chosen ->
+                                mode = chosen
+                                themePrefs.mode = chosen
                             },
                         )
                     } else if (startUrl == "settings") {

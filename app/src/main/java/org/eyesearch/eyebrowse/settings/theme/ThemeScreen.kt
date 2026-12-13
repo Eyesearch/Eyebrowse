@@ -4,11 +4,37 @@
 
 package org.eyesearch.eyebrowse.settings.theme
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.menu.AppPageChrome
 
+/** Light, dark, or whatever the phone says. */
 @Composable
-fun ThemeScreen() = AppPageChrome(
+fun ThemeScreen(mode: String, onSelect: (String) -> Unit) = AppPageChrome(
     title = "Theme",
-    body = "Light, dark, or the phone's choice.",
-)
+    body = "Follow the phone, or choose one and keep it.",
+) {
+    listOf("system" to "Follow the phone", "light" to "Light", "dark" to "Dark").forEach { (id, label) ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectable(selected = mode == id) { onSelect(id) }
+                .padding(vertical = 4.dp),
+        ) {
+            RadioButton(selected = mode == id, onClick = { onSelect(id) })
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+            )
+        }
+    }
+}
