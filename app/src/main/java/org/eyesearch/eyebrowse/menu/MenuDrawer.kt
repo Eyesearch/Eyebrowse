@@ -42,5 +42,4 @@ val PAGES = listOf(
     MenuPage("Profile", "profile"),
     MenuPage("Search engine", "settings"),
     MenuPage("Theme", "settings/theme"),
-    MenuPage("Language", "settings/language"),
 )
