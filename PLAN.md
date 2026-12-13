@@ -63,8 +63,9 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [ ] Private mode: no history, no cookies kept
 - [x] Settings: the search engine page, reachable from the drawer, saved when changed
 - [x] Settings: the theme page, light, dark or the phone's choice, applied at once
-- [x] Settings: the language page, stored always and applied at once on Android 13 and later
+- [x] Settings: the language page, every language the phone offers, applied at once on Android 13 and later
 - [ ] Settings pages filled: homepage, clear data
+- [ ] Translations: the interface strings exist only in English today, so every language choice shows English words until they are written
 - [x] Menu pages filled: favorites, history, downloads, privacy, security, data, about, contact, legal
 - [ ] Tab switcher as a grid, instead of the plain list
 - [ ] Onboarding: the four first-launch pages
