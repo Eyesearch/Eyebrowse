@@ -5,7 +5,7 @@
     <!-- The splash: our mark, on our paper, and nothing else. -->
     <style name="Theme.Eyebrowse.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#f7f4ec</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
         <item name="postSplashScreenTheme">@style/Theme.Eyebrowse</item>
     </style>
 </resources>
