@@ -25,6 +25,7 @@ import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
+import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineScreen
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +89,15 @@ class MainActivity : ComponentActivity() {
                                 }
                                 onboarding.done = true
                                 onboarded = true
+                            },
+                        )
+                    } else if (startUrl == "settings") {
+                        val engineStoreSettings = remember { SearchEngineStore(applicationContext) }
+                        SearchEngineScreen(
+                            selectedId = engineId,
+                            onSelect = { id ->
+                                engineId = id
+                                engineStoreSettings.engineId = id
                             },
                         )
                     } else if (startUrl == "profile") {
