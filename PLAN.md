@@ -29,7 +29,7 @@ called **Next** is always the single next thing to do.
 
 ### In progress
 
-- [ ] Bookmarks written through the repository, the way history now is
+- [x] Bookmarks written through the repository, the way history now is
 
 ### Startup flow — must not be missed
 
@@ -40,12 +40,12 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [x] 3. First launch only, page 2 of 4: sign in with Indo Account, with a clear "skip for now".
 - [x] 4. First launch only, page 3 of 4: what this browser does not do — no tracking, no telemetry, what stays on the phone.
 - [x] 5. First launch only, page 4 of 4: the pinned apps, explained, with the option to change them later.
-- [ ] 6. Every launch after that: splash, then straight to the home screen. No onboarding again.
-- [ ] 7. The four pages carry our own artwork and our own words. No borrowed picture, no borrowed logo.
+- [x] 6. Every launch after that: splash, then straight to the home screen. No onboarding again.
+- [x] 7. The four pages carry our own artwork and our own words. No borrowed picture, no borrowed logo.
       The words are already taken across from the fork's screens, word for word, and adapted to us.
       The fork's own onboarding images are four small strips, three of them identical and one 826x6,
       so they are not artwork worth keeping: ours will be drawn.
-- [ ] 8. Skipping sign-in never blocks the browser. The account is an offer, not a gate.
+- [x] 8. Skipping sign-in never blocks the browser. The account is an offer, not a gate.
 
 ### Home screen — must not be missed
 
@@ -66,8 +66,8 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [ ] Settings pages filled: homepage, clear data
 - [x] Menu pages filled: favorites, history, downloads, privacy, security, data, about, contact, legal
 - [ ] Tab switcher as a grid, instead of the plain list
-- [ ] Onboarding: the four first-launch pages
-- [ ] Home screen: pinned tiles, recent, the lockup
+- [x] Onboarding: the four first-launch pages
+- [x] Home screen: pinned tiles, recent, the lockup
 - [x] Indo Account: the client, the deep link back, and the token kept encrypted
 - [x] Indo Account: the sign-in button opens the account page, and sign out clears the token
 - [ ] Sync: bookmarks, then history, switched on separately
