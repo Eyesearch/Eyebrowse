@@ -4,11 +4,22 @@
 
 package org.eyesearch.eyebrowse.settings.cleardata
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.menu.AppPageChrome
 
+/** Clearing history, and saying plainly what it does and does not touch. */
 @Composable
-fun ClearDataScreen() = AppPageChrome(
+fun ClearDataScreen(onClearHistory: () -> Unit) = AppPageChrome(
     title = "Clear data",
-    body = "Remove history, bookmarks or everything.",
-)
+    body = "History is kept on this phone. Clearing it removes every visit and nothing else: " +
+        "bookmarks stay, and so does the page you are on.",
+) {
+    Button(onClick = onClearHistory, modifier = Modifier.padding(top = 16.dp)) {
+        Text("Clear history")
+    }
+}

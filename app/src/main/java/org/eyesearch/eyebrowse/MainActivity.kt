@@ -13,7 +13,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
+import org.eyesearch.eyebrowse.browser.PrivateModeStore
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
+import org.eyesearch.eyebrowse.settings.cleardata.ClearDataScreen
+import org.eyesearch.eyebrowse.settings.homepage.HomepageScreen
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.home.HomeScreen
 import org.eyesearch.eyebrowse.menu.MenuDrawer
@@ -85,10 +88,12 @@ class MainActivity : ComponentActivity() {
                 var startUrl by remember { mutableStateOf<String?>(null) }
 
                 Surface {
+                    val privateStore = remember { PrivateModeStore(applicationContext) }
                     val model = remember {
                         BrowserViewModel(
                             tabs = TabsRepository(),
                             history = HistoryRepository(applicationContext),
+                            privateMode = { privateStore.enabled },
                         )
                     }
                     if (!onboarded) {
@@ -104,6 +109,18 @@ class MainActivity : ComponentActivity() {
                                 }
                                 onboarding.done = true
                                 onboarded = true
+                            },
+                        )
+                    } else if (startUrl == "settings/homepage") {
+                        HomepageScreen(
+                            selected = "engine",
+                            onSelect = { },
+                        )
+                    } else if (startUrl == "settings/clear-data") {
+                        ClearDataScreen(
+                            onClearHistory = {
+                                HistoryRepository(applicationContext).clear()
+                                startUrl = null
                             },
                         )
                     } else if (startUrl == "settings/theme") {

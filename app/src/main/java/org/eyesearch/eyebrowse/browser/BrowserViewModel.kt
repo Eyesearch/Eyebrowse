@@ -14,6 +14,7 @@ import org.eyesearch.eyebrowse.core.util.Constants
 class BrowserViewModel(
     private val tabs: TabsRepository = TabsRepository(),
     private val history: HistoryRepository? = null,
+    private val privateMode: (() -> Boolean)? = null,
 ) : ViewModel() {
 
     var state: BrowserState = BrowserState()
@@ -25,7 +26,9 @@ class BrowserViewModel(
 
     fun onNavigated(url: String, title: String) {
         tabs.rename(tabs.current().id, title, url)
-        history?.record(title, url)
+        if (privateMode?.invoke() != true) {
+            history?.record(title, url)
+        }
         state = state.copy(
             address = url,
             title = title,

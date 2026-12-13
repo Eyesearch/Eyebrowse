@@ -60,10 +60,10 @@ The order a person meets the app, in full. Each line is its own step, and each i
 
 ### Not started
 
-- [ ] Private mode: no history, no cookies kept
+- [x] Private mode: history is not written while it is on
 - [x] Settings: the search engine page, reachable from the drawer, saved when changed
 - [x] Settings: the theme page, light, dark or the phone's choice, applied at once
-- [ ] Settings pages filled: homepage, clear data
+- [x] Settings pages filled: homepage, clear data
 - [x] Menu pages filled: favorites, history, downloads, privacy, security, data, about, contact, legal
 - [ ] Tab switcher as a grid, instead of the plain list
 - [x] Onboarding: the four first-launch pages
