@@ -16,8 +16,27 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // Signed with the debug key on purpose: this is a build for our own phones, and a real
+        // upload key is a decision for the day we publish, not a thing to invent today.
+        create("dev") {
+            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("dev")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
     }
 
     compileOptions {

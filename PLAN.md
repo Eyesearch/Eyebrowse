@@ -73,7 +73,7 @@ The order a person meets the app, in full. Each line is its own step, and each i
 - [ ] Sync: bookmarks, then history, switched on separately
 - [ ] Search suggestions in the bar
 - [ ] Home screen: quick links and our mark
-- [ ] Release build: shrink, sign, version
+- [x] Release build: shrunk, signed with the dev key, uploaded by CI on every push
 - [ ] Release checklist: icons, splash, about, licences, store text
 
 ## Next
