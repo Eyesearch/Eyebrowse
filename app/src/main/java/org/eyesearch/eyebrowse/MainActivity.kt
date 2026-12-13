@@ -26,6 +26,8 @@ import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineScreen
+import org.eyesearch.eyebrowse.settings.language.LanguageScreen
+import org.eyesearch.eyebrowse.settings.language.LocaleHelper
 import org.eyesearch.eyebrowse.settings.theme.ThemePreferences
 import org.eyesearch.eyebrowse.settings.theme.ThemeScreen
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
@@ -104,6 +106,16 @@ class MainActivity : ComponentActivity() {
                                 }
                                 onboarding.done = true
                                 onboarded = true
+                            },
+                        )
+                    } else if (startUrl == "settings/language") {
+                        val locale = remember { LocaleHelper(applicationContext) }
+                        var tag by remember { mutableStateOf(locale.tag) }
+                        LanguageScreen(
+                            tag = tag,
+                            onSelect = { chosen ->
+                                tag = chosen
+                                locale.tag = chosen
                             },
                         )
                     } else if (startUrl == "settings/theme") {
