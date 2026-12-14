@@ -24,7 +24,7 @@ class PinnedAppsRepository(context: Context) {
             val array = JSONArray(raw)
             (0 until array.length()).map {
                 val item = array.getJSONObject(it)
-                PinnedApp(item.optString("name"), item.optString("url"))
+                PinnedApp(item.optString("name"), item.optString("url"), item.optString("icon").ifBlank { null })
             }
         }.getOrDefault(DEFAULTS)
     }
@@ -41,7 +41,9 @@ class PinnedAppsRepository(context: Context) {
 
     private fun save(items: List<PinnedApp>) {
         val array = JSONArray()
-        items.forEach { array.put(JSONObject().put("name", it.name).put("url", it.url)) }
+        items.forEach {
+            array.put(JSONObject().put("name", it.name).put("url", it.url).put("icon", it.icon.orEmpty()))
+        }
         prefs.edit().putString(KEY, array.toString()).apply()
     }
 
@@ -49,12 +51,12 @@ class PinnedAppsRepository(context: Context) {
         const val KEY = "list"
 
         val DEFAULTS = listOf(
-            PinnedApp("Indo Workspace", "https://indoworkspace.in"),
-            PinnedApp("DuckDuckGo", "https://duckduckgo.com"),
-            PinnedApp("Wikipedia", "https://en.wikipedia.org"),
-            PinnedApp("IRCTC", "https://www.irctc.co.in"),
-            PinnedApp("DigiLocker", "https://www.digilocker.gov.in"),
-            PinnedApp("YouTube", "https://m.youtube.com"),
+            PinnedApp("Indo Workspace", "https://indoworkspace.in", "ic_indo_workspace"),
+            PinnedApp("Sankalp", "https://sankalp.app", "ic_sankalp"),
+            PinnedApp("Zoho", "https://www.zoho.com", "ic_zoho"),
+            PinnedApp("IRCTC", "https://www.irctc.co.in", "ic_irctc"),
+            PinnedApp("DigiLocker", "https://www.digilocker.gov.in", "ic_digilocker"),
+            PinnedApp("Passport Seva", "https://www.passportindia.gov.in", "ic_passport_seva"),
         )
     }
 }

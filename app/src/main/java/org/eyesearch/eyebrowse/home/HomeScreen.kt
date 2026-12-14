@@ -137,11 +137,25 @@ fun HomeScreen(
                     ) {
                         // The site's own icon, fetched from the site, the way every browser shows a
                         // tile. Nothing is bundled, so nothing goes stale and nothing is borrowed.
-                        AsyncImage(
-                            model = faviconOf(tile.url),
-                            contentDescription = null,
-                            modifier = Modifier.size(28.dp),
-                        )
+                        val bundled = tile.icon?.let { name ->
+                            runCatching {
+                                org.eyesearch.eyebrowse.R.drawable::class.java
+                                    .getField(name).getInt(null)
+                            }.getOrNull()
+                        }
+                        if (bundled != null) {
+                            Image(
+                                painter = painterResource(id = bundled),
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        } else {
+                            AsyncImage(
+                                model = faviconOf(tile.url),
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
                         Text(
                             text = tile.name,
                             style = MaterialTheme.typography.labelLarge,
