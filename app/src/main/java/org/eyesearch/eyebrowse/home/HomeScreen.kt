@@ -6,6 +6,7 @@ package org.eyesearch.eyebrowse.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import coil.compose.AsyncImage
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -134,7 +135,18 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = tile.name, style = MaterialTheme.typography.labelLarge)
+                        // The site's own icon, fetched from the site, the way every browser shows a
+                        // tile. Nothing is bundled, so nothing goes stale and nothing is borrowed.
+                        AsyncImage(
+                            model = faviconOf(tile.url),
+                            contentDescription = null,
+                            modifier = Modifier.size(28.dp),
+                        )
+                        Text(
+                            text = tile.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
                     }
                 }
             }
@@ -153,6 +165,12 @@ fun HomeScreen(
             }
         }
     }
+}
+
+/** The icon a site serves for itself. */
+private fun faviconOf(url: String): String {
+    val host = runCatching { java.net.URI(url).host }.getOrNull() ?: return ""
+    return "https://$host/favicon.ico"
 }
 
 /** Adding a tile: a name and where it goes, nothing more. */
