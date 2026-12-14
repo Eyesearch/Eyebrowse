@@ -76,9 +76,9 @@ class MainActivity : ComponentActivity() {
             }
             MaterialTheme(
                 colorScheme = if (dark) {
-                    androidx.compose.material3.darkColorScheme()
+                    org.eyesearch.eyebrowse.branding.Colours.Dark
                 } else {
-                    androidx.compose.material3.lightColorScheme()
+                    org.eyesearch.eyebrowse.branding.Colours.Light
                 },
             ) {
                 val onboarding = remember { OnboardingStore(applicationContext) }
