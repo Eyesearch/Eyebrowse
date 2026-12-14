@@ -43,6 +43,13 @@ fun OnboardingFlow(
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+        ) {
+            TextButton(onClick = onFinished) { Text("Close") }
+        }
+
         when (page) {
             0 -> EnginePage(engineId, onEngineSelected) { page = 1 }
             1 -> AccountPage { page = 2 }
@@ -57,8 +64,8 @@ fun OnboardingFlow(
             ) { onFinished() }
         }
 
-        TextButton(onClick = onFinished, modifier = Modifier.padding(top = 24.dp)) {
-            Text("Skip")
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
+            Button(onClick = onFinished) { Text("Skip") }
         }
         Text(
             text = "${page + 1} of 4",
@@ -100,12 +107,12 @@ private fun AccountPage(onContinue: () -> Unit) {
         modifier = Modifier.padding(top = 12.dp),
     )
     Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Sign in") }
-    TextButton(onClick = onContinue, modifier = Modifier.padding(top = 8.dp)) { Text("Skip for now") }
+    TextButton(onClick = onContinue, modifier = Modifier.padding(top = 8.dp)) { Text("Skip") }
 }
 
 @Composable
 private fun WordsPage(title: String, body: String, onContinue: () -> Unit) {
     Text(text = title, style = MaterialTheme.typography.headlineMedium)
     Text(text = body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
-    Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Continue") }
+    Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Get started") }
 }
