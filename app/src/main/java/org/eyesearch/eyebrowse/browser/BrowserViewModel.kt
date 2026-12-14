@@ -15,6 +15,7 @@ class BrowserViewModel(
     private val tabs: TabsRepository = TabsRepository(),
     private val history: HistoryRepository? = null,
     private val privateMode: (() -> Boolean)? = null,
+    private val searchTemplate: () -> String = { Constants.SEARCH_TEMPLATE },
 ) : ViewModel() {
 
     var state: BrowserState = BrowserState()
@@ -36,7 +37,8 @@ class BrowserViewModel(
         )
     }
 
-    fun resolve(input: String): String? = AddressParser.toUrl(input, Constants.SEARCH_TEMPLATE)
+    /** The engine chosen in settings answers here, not a constant. */
+    fun resolve(input: String): String? = AddressParser.toUrl(input, searchTemplate())
 
     fun newTab(): Int {
         tabs.open()

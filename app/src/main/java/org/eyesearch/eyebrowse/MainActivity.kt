@@ -105,6 +105,9 @@ class MainActivity : ComponentActivity() {
                             tabs = TabsRepository(),
                             history = HistoryRepository(applicationContext),
                             privateMode = { privateStore.enabled },
+                            searchTemplate = {
+                                SearchEngines.byId(engineStore.engineId).template
+                            },
                         )
                     }
                     if (!onboarded) {
