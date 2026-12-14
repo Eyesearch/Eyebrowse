@@ -85,6 +85,34 @@ The homepage page: what opens when the browser starts. Then clear data.
 English only. The interface is written in English and stays that way; no language picker, no
 translations. The language page and its store were removed rather than left switched off.
 
+## What each screen shows, exactly
+
+This is the list to check against a phone. Nothing here is a placeholder.
+
+Splash: our paper, the loop centred, no text, no tile.
+
+Welcome, page 1 of 4: the words "Your search, your choice", one line under it, five engines with
+DuckDuckGo chosen, a Get started button, a Skip button, and "1 of 4".
+
+Welcome, page 2 of 4: "Your account, if you want one", two lines explaining it is optional,
+Sign in, Skip for now, "2 of 4".
+
+Welcome, page 3 of 4: "What this browser does not do", one paragraph naming no telemetry, no account
+needed, no Mozilla calls, history staying on the phone, Continue, "3 of 4".
+
+Welcome, page 4 of 4: "The apps you open every day", one paragraph about pinned tiles and long press,
+Continue, "4 of 4".
+
+Home: the loop and the word Eyebrowse as one lockup top left, the drawer button top right, the
+address pill under them, six tiles each with the site's own icon and its name, a plus tile to add
+one, then "Recently visited" with the last visits or a sentence when there are none.
+
+Browser: the address bar with the address in it, the page under it, and a strip with Back, the tab
+count, the star, Bookmarks, and plus.
+
+Drawer: Profile, Favorites, History, Downloads, Privacy, Security, Data, About, Contact, Legal,
+Search engine, Theme, Homepage, Clear data.
+
 ## Icon map, so two screens never mix
 
 Launcher: ic_launcher, with ic_launcher_round for launchers that ask for it, both adaptive, paper background.
