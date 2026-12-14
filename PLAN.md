@@ -85,6 +85,14 @@ The homepage page: what opens when the browser starts. Then clear data.
 English only. The interface is written in English and stays that way; no language picker, no
 translations. The language page and its store were removed rather than left switched off.
 
+## Icon map, so two screens never mix
+
+Launcher: ic_launcher, with ic_launcher_round for launchers that ask for it, both adaptive, paper background.
+Splash: ic_splash_mark, transparent, inside the circle Android 12 draws.
+Inside the app, beside the name: ic_mark, transparent, no tile.
+Private mode: no separate icon. Private is a flag that stops history being written, not a second app,
+so it must not wear a second icon.
+
 ## How this file is kept
 
 Every finished step ticks a box and moves **Next** to the following line. A step that turns out to be

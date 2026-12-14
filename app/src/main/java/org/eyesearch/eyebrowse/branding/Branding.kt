@@ -12,5 +12,11 @@ package org.eyesearch.eyebrowse.branding
  */
 object Branding {
     const val NAME = "Eyebrowse"
-    const val MARK = "ic_launcher"
+    /**
+     * The mark used inside the app, beside the name.
+     *
+     * The launcher icon is not used here on purpose: it carries the paper tile a launcher needs, and
+     * a tile inside a screen looks like a sticker. One mark, two uses, and the right file for each.
+     */
+    const val MARK = "ic_mark"
 }

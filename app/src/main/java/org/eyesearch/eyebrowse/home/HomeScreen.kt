@@ -71,7 +71,7 @@ fun HomeScreen(
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(id = R.mipmap.ic_launcher),
+                painter = painterResource(id = R.drawable.ic_mark),
                 contentDescription = null,
                 modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)),
             )
