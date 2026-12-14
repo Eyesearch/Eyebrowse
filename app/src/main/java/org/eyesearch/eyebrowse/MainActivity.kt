@@ -18,6 +18,17 @@ import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.settings.cleardata.ClearDataScreen
 import org.eyesearch.eyebrowse.settings.homepage.HomepageScreen
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.bookmarks.BookmarksRepository
+import org.eyesearch.eyebrowse.history.HistoryRepository as HistoryRepo
+import org.eyesearch.eyebrowse.menu.about.AboutScreen
+import org.eyesearch.eyebrowse.menu.contact.ContactScreen
+import org.eyesearch.eyebrowse.menu.data.DataScreen
+import org.eyesearch.eyebrowse.menu.downloads.MenuDownloadsScreen
+import org.eyesearch.eyebrowse.menu.favorites.FavoritesScreen
+import org.eyesearch.eyebrowse.menu.history.MenuHistoryScreen
+import org.eyesearch.eyebrowse.menu.legal.LegalScreen
+import org.eyesearch.eyebrowse.menu.privacy.PrivacyScreen
+import org.eyesearch.eyebrowse.menu.security.SecurityScreen
 import org.eyesearch.eyebrowse.home.HomeScreen
 import org.eyesearch.eyebrowse.menu.MenuDrawer
 import org.eyesearch.eyebrowse.home.PinnedApp
@@ -111,6 +122,27 @@ class MainActivity : ComponentActivity() {
                                 onboarded = true
                             },
                         )
+                    } else if (startUrl == "menu/favorites") {
+                        FavoritesScreen(items = remember { BookmarksRepository(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
+                    } else if (startUrl == "menu/history") {
+                        MenuHistoryScreen(items = remember { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
+                    } else if (startUrl == "menu/downloads") {
+                        MenuDownloadsScreen(items = remember { org.eyesearch.eyebrowse.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
+                    } else if (startUrl == "menu/privacy") {
+                        PrivacyScreen()
+                    } else if (startUrl == "menu/security") {
+                        SecurityScreen()
+                    } else if (startUrl == "menu/data") {
+                        DataScreen(onClearHistory = {
+                            HistoryRepo(applicationContext).clear()
+                            startUrl = null
+                        })
+                    } else if (startUrl == "menu/about") {
+                        AboutScreen()
+                    } else if (startUrl == "menu/contact") {
+                        ContactScreen()
+                    } else if (startUrl == "menu/legal") {
+                        LegalScreen()
                     } else if (startUrl == "settings/homepage") {
                         HomepageScreen(
                             selected = "engine",
