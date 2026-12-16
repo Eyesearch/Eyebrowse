@@ -19,11 +19,14 @@ android {
     signingConfigs {
         // Signed with the debug key on purpose: this is a build for our own phones, and a real
         // upload key is a decision for the day we publish, not a thing to invent today.
+        // One key, kept in the repository, so every build has the same signature and an update
+        // installs over the last one. It is a development key and is named as one.
         create("dev") {
-            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            storeFile = file("dev-signing.p12")
+            storeType = "PKCS12"
+            storePassword = "eyebrowse"
+            keyAlias = "eyebrowse"
+            keyPassword = "eyebrowse"
         }
     }
 

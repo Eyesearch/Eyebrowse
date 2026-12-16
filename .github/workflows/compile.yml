@@ -27,9 +27,6 @@ jobs:
 
       - name: Assemble release
         run: |
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android \
-            -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Eyebrowse Dev" 2>/dev/null || true
           gradle :app:assembleRelease --no-daemon
 
       - name: Keep the APK
