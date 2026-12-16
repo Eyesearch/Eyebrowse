@@ -25,6 +25,8 @@ import org.eyesearch.eyebrowse.menu.data.DataScreen
 import org.eyesearch.eyebrowse.menu.downloads.MenuDownloadsScreen
 import org.eyesearch.eyebrowse.menu.favorites.FavoritesScreen
 import org.eyesearch.eyebrowse.menu.history.MenuHistoryScreen
+import org.eyesearch.eyebrowse.menu.externals.ExternalsRepository
+import org.eyesearch.eyebrowse.menu.externals.ExternalsScreen
 import org.eyesearch.eyebrowse.menu.legal.LegalScreen
 import org.eyesearch.eyebrowse.menu.privacy.PrivacyScreen
 import org.eyesearch.eyebrowse.menu.security.SecurityScreen
@@ -181,6 +183,18 @@ class MainActivity : ComponentActivity() {
                         MenuHistoryScreen(items = remember { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/downloads") {
                         MenuDownloadsScreen(items = remember { org.eyesearch.eyebrowse.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
+                    } else if (startUrl == "menu/externals") {
+                        val externals = remember { ExternalsRepository(applicationContext) }
+                        var enabled by remember(startUrl) { mutableStateOf(externals.enabled()) }
+                        ExternalsScreen(
+                            items = remember { externals.all() },
+                            enabled = enabled,
+                            onToggle = { item ->
+                                val on = item.id !in enabled
+                                externals.setEnabled(item.id, on)
+                                enabled = externals.enabled()
+                            },
+                        )
                     } else if (startUrl == "menu/privacy") {
                         PrivacyScreen()
                     } else if (startUrl == "menu/security") {

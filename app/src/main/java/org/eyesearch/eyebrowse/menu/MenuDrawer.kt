@@ -45,6 +45,7 @@ val PAGES = listOf(
     MenuPage("Favorites", "menu/favorites"),
     MenuPage("History", "menu/history"),
     MenuPage("Downloads", "menu/downloads"),
+    MenuPage("Externals", "menu/externals"),
     MenuPage("Privacy", "menu/privacy"),
     MenuPage("Security", "menu/security"),
     MenuPage("Data", "menu/data"),

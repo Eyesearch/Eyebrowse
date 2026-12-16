@@ -1,0 +1,12 @@
+{
+  "externals": [
+    {
+      "id": "adguard",
+      "name": "AdGuard",
+      "kind": "ad filter",
+      "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+      "home": "https://adguard.com",
+      "description": "Blocks advertising and tracking hosts. Kept up to date by its authors, fetched again by this app."
+    }
+  ]
+}
