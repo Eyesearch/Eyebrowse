@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "profile") {
                         val session = remember { AuthSessionStore(applicationContext) }
                         ProfileScreen(
-                            signedIn = session.isSignedIn(),
+                            signedIn = remember(startUrl) { session.isSignedIn() },
                             onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
                             onSignOut = {
                                 session.signOut()
