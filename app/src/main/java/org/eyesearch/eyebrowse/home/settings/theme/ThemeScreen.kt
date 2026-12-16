@@ -1,0 +1,40 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.eyesearch.eyebrowse.home.settings.theme
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.eyesearch.eyebrowse.home.menu.AppPageChrome
+
+/** Light, dark, or whatever the phone says. */
+@Composable
+fun ThemeScreen(mode: String, onSelect: (String) -> Unit) = AppPageChrome(
+    title = "Theme",
+    body = "Follow the phone, or choose one and keep it.",
+) {
+    listOf("system" to "Follow the phone", "light" to "Light", "dark" to "Dark").forEach { (id, label) ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectable(selected = mode == id) { onSelect(id) }
+                .padding(vertical = 4.dp),
+        ) {
+            RadioButton(selected = mode == id, onClick = { onSelect(id) })
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+            )
+        }
+    }
+}

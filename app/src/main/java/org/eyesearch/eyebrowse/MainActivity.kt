@@ -11,45 +11,45 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
-import org.eyesearch.eyebrowse.browser.BrowserScreen
-import org.eyesearch.eyebrowse.browser.BrowserViewModel
-import org.eyesearch.eyebrowse.browser.PrivateModeStore
-import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
-import org.eyesearch.eyebrowse.settings.homepage.HomepageScreen
-import org.eyesearch.eyebrowse.downloads.DownloadsRepository
-import org.eyesearch.eyebrowse.bookmarks.BookmarksRepository
-import org.eyesearch.eyebrowse.history.HistoryRepository as HistoryRepo
-import org.eyesearch.eyebrowse.menu.about.AboutScreen
-import org.eyesearch.eyebrowse.menu.contact.ContactScreen
-import org.eyesearch.eyebrowse.menu.data.DataScreen
-import org.eyesearch.eyebrowse.menu.downloads.MenuDownloadsScreen
-import org.eyesearch.eyebrowse.menu.favorites.FavoritesScreen
-import org.eyesearch.eyebrowse.menu.history.MenuHistoryScreen
-import org.eyesearch.eyebrowse.menu.externals.ExternalsRepository
-import org.eyesearch.eyebrowse.menu.externals.ExternalsScreen
-import org.eyesearch.eyebrowse.menu.legal.LegalScreen
-import org.eyesearch.eyebrowse.menu.privacy.PrivacyScreen
-import org.eyesearch.eyebrowse.menu.security.SecurityScreen
+import org.eyesearch.eyebrowse.home.browser.BrowserScreen
+import org.eyesearch.eyebrowse.home.browser.BrowserViewModel
+import org.eyesearch.eyebrowse.home.browser.PrivateModeStore
+import org.eyesearch.eyebrowse.home.browser.tabs.TabsRepository
+import org.eyesearch.eyebrowse.home.settings.homepage.HomepageScreen
+import org.eyesearch.eyebrowse.home.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
+import org.eyesearch.eyebrowse.home.history.HistoryRepository as HistoryRepo
+import org.eyesearch.eyebrowse.home.menu.about.AboutScreen
+import org.eyesearch.eyebrowse.home.menu.contact.ContactScreen
+import org.eyesearch.eyebrowse.home.menu.data.DataScreen
+import org.eyesearch.eyebrowse.home.menu.downloads.MenuDownloadsScreen
+import org.eyesearch.eyebrowse.home.menu.favorites.FavoritesScreen
+import org.eyesearch.eyebrowse.home.menu.history.MenuHistoryScreen
+import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
+import org.eyesearch.eyebrowse.home.menu.externals.ExternalsScreen
+import org.eyesearch.eyebrowse.home.menu.legal.LegalScreen
+import org.eyesearch.eyebrowse.home.menu.privacy.PrivacyScreen
+import org.eyesearch.eyebrowse.home.menu.security.SecurityScreen
 import org.eyesearch.eyebrowse.home.HomeScreen
-import org.eyesearch.eyebrowse.menu.MenuDrawer
+import org.eyesearch.eyebrowse.home.menu.MenuDrawer
 import kotlinx.coroutines.launch
 import org.eyesearch.eyebrowse.home.PinnedApp
 import org.eyesearch.eyebrowse.home.PinnedAppsRepository
-import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
-import org.eyesearch.eyebrowse.onboarding.OnboardingStore
+import org.eyesearch.eyebrowse.home.onboarding.OnboardingFlow
+import org.eyesearch.eyebrowse.home.onboarding.OnboardingStore
 import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
-import org.eyesearch.eyebrowse.settings.SettingsScreen
-import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineScreen
-import org.eyesearch.eyebrowse.settings.theme.ThemePreferences
-import org.eyesearch.eyebrowse.settings.theme.ThemeScreen
-import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineStore
+import org.eyesearch.eyebrowse.home.settings.SettingsScreen
+import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
+import org.eyesearch.eyebrowse.home.settings.theme.ThemePreferences
+import org.eyesearch.eyebrowse.home.settings.theme.ThemeScreen
+import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.eyesearch.eyebrowse.history.HistoryRepository
+import org.eyesearch.eyebrowse.home.history.HistoryRepository
 
 /** One activity, one screen, one browser. */
 class MainActivity : ComponentActivity() {
@@ -185,7 +185,7 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "menu/history") {
                         MenuHistoryScreen(items = remember { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/downloads") {
-                        MenuDownloadsScreen(items = remember { org.eyesearch.eyebrowse.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
+                        MenuDownloadsScreen(items = remember { org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/externals") {
                         val externals = remember { ExternalsRepository(applicationContext) }
                         var enabled by remember(startUrl) { mutableStateOf(externals.enabled()) }

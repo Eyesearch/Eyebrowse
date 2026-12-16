@@ -9,7 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.menu.AppPageChrome
+import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /** Your Indo Account, and what it does for you. */
 @Composable
