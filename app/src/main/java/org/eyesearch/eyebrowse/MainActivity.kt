@@ -201,13 +201,6 @@ class MainActivity : ComponentActivity() {
                             selected = "engine",
                             onSelect = { },
                         )
-                    } else if (startUrl == "settings/clear-data") {
-                        ClearDataScreen(
-                            onClearHistory = {
-                                HistoryRepository(applicationContext).clear()
-                                startUrl = null
-                            },
-                        )
                     } else if (startUrl == "settings/theme") {
                         ThemeScreen(
                             mode = mode,
