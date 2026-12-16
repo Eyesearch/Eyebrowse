@@ -278,6 +278,12 @@ class MainActivity : ComponentActivity() {
                             viewModel = model,
                             downloads = remember { DownloadsRepository(applicationContext) },
                             initialUrl = startUrl,
+                            onToggleBookmark = { title, url ->
+                                BookmarksRepository(applicationContext).toggle(title, url)
+                            },
+                            isBookmarked = { url ->
+                                BookmarksRepository(applicationContext).isBookmarked(url)
+                            },
                         )
                     }
                 }

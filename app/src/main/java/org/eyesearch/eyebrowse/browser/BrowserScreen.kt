@@ -33,6 +33,8 @@ fun BrowserScreen(
     settings: PageSettings = PageSettings(),
     downloads: DownloadsRepository? = null,
     initialUrl: String? = null,
+    onToggleBookmark: (String, String) -> Boolean = { _, _ -> false },
+    isBookmarked: (String) -> Boolean = { false },
 ) {
     // A link from another app must open that page, not the home page. This is the bug that made
     // every incoming link land on the search engine.
@@ -83,6 +85,11 @@ fun BrowserScreen(
                 webView.loadUrl(Constants.HOME)
             },
             onShowTabs = { tabCount = viewModel.state.tabCount },
+            onBookmark = {
+                val url = webView.url.orEmpty()
+                onToggleBookmark(webView.title.orEmpty(), url)
+            },
+            isBookmarked = isBookmarked(webView.url.orEmpty()),
             titles = viewModel.tabTitles(),
         )
     }

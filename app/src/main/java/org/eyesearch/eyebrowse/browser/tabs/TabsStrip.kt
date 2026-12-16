@@ -21,10 +21,15 @@ fun TabsStrip(
     onNewTab: () -> Unit,
     onShowTabs: () -> Unit,
     titles: List<String> = emptyList(),
+    onBookmark: () -> Unit = {},
+    isBookmarked: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
         Button(onClick = onBack) { Text("Back") }
+        Button(onClick = onBookmark, modifier = Modifier.padding(start = 8.dp)) {
+            Text(if (isBookmarked) "\u2605" else "\u2606")
+        }
         Button(onClick = onShowTabs, modifier = Modifier.padding(start = 8.dp)) { Text("$tabCount") }
         Button(onClick = onNewTab, modifier = Modifier.padding(start = 8.dp)) { Text("+") }
     }
