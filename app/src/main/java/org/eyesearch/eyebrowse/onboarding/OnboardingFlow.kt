@@ -4,133 +4,161 @@
 
 package org.eyesearch.eyebrowse.onboarding
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.R
-import org.eyesearch.eyebrowse.core.search.SearchEngines
 
 /**
- * The four pages a person sees once, on the first launch.
+ * The four pages a person meets once, on the first launch.
  *
- * Every page can be left. Nothing here is a gate: skipping the account, skipping a page, closing the
- * app in the middle, all end with a browser that works.
+ * Every page asks for one thing and can be refused. The buttons do the thing they name: the default
+ * browser opens the phone's own screen, the widget asks the launcher to pin it, notifications ask
+ * Android, and sign in opens the account page.
  */
 @Composable
 fun OnboardingFlow(
-    engineId: String,
-    onEngineSelected: (String) -> Unit,
+    onSetDefault: () -> Unit,
+    onAddWidget: () -> Unit,
+    onAllowNotifications: () -> Unit,
+    onSignIn: () -> Unit,
     onFinished: () -> Unit,
 ) {
     var page by remember { mutableStateOf(0) }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+        Column(
+            modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            TextButton(onClick = onFinished) { Text("Close") }
+            Spacer(modifier = Modifier.height(40.dp))
+            when (page) {
+                0 -> Page(
+                    picture = R.drawable.onboarding_ctd_default_browser,
+                    title = "Make Eyebrowse your default",
+                    body = "Get fast, secure, and privacy-first browsing every time you open a link.",
+                )
+                1 -> Page(
+                    picture = R.drawable.ic_onboarding_search_widget,
+                    title = "Add the Eyebrowse widget",
+                    body = "Place the search widget on your home screen for instant, privacy-first " +
+                        "access without opening the app.",
+                )
+                2 -> Page(
+                    picture = R.drawable.onboarding_ctd_notification,
+                    title = "Notifications keep you safe",
+                    body = "Get alerts about blocked trackers and securely send tabs between your " +
+                        "devices with smart notifications.",
+                )
+                else -> Page(
+                    picture = R.drawable.onboarding_ctd_sync,
+                    title = "Stay synced on all devices",
+                    body = "Sign in to securely sync your bookmarks, passwords, and open tabs across " +
+                        "your phone, tablet, and computer.",
+                )
+            }
         }
 
-        when (page) {
-            0 -> EnginePage(engineId, onEngineSelected) { page = 1 }
-            1 -> AccountPage { page = 2 }
-            2 -> WordsPage(
-                picture = R.drawable.ic_onboarding_key_features,
-                title = "What this browser does not do",
-                body = "No telemetry. No account needed to browse. No Mozilla calls. Your history and " +
-                    "bookmarks stay on this phone until you ask them to travel.",
-            ) { page = 3 }
-            else -> WordsPage(
-                picture = R.drawable.onboarding_ctd_default_browser,
-                title = "The apps you open every day",
-                body = "Your pinned apps sit on the home screen, one tap away. Long press one to change it.",
-            ) { onFinished() }
+        Button(
+            onClick = {
+                when (page) {
+                    0 -> onSetDefault()
+                    1 -> onAddWidget()
+                    2 -> onAllowNotifications()
+                    else -> onSignIn()
+                }
+                page += 1
+            },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) {
+            Text(
+                when (page) {
+                    0 -> "Set as default browser"
+                    1 -> "Add Eyebrowse widget"
+                    2 -> "Turn on notifications"
+                    else -> "Sign in"
+                },
+            )
         }
 
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
-            Button(onClick = onFinished) { Text("Skip") }
+        OutlinedButton(
+            onClick = { page += 1 },
+            modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 8.dp),
+        ) {
+            Text("Not now")
         }
-        Text(
-            text = "${page + 1} of 4",
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            repeat(4) { index ->
+                val on = index == page.coerceAtMost(3)
+                Spacer(
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (on) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                        ),
+                )
+            }
+        }
+
+        if (page > 3) {
+            onFinished()
+        }
     }
 }
 
 @Composable
-private fun EnginePage(selectedId: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
-    PagePicture(R.drawable.ic_onboarding_welcome)
-    Text(text = "Welcome to a more personal internet", style = MaterialTheme.typography.headlineMedium)
-    Text(
-        text = "More colors. Better privacy. Same commitment to people over profits.",
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.padding(top = 12.dp),
-    )
-    SearchEngines.ALL.forEach { engine ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectable(selected = engine.id == selectedId) { onSelect(engine.id) }
-                .padding(vertical = 6.dp),
-        ) {
-            RadioButton(selected = engine.id == selectedId, onClick = { onSelect(engine.id) })
-            Text(text = engine.name, modifier = Modifier.padding(start = 8.dp, top = 12.dp))
-        }
-    }
-    Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Get started") }
-}
-
-@Composable
-private fun AccountPage(onContinue: () -> Unit) {
-    PagePicture(R.drawable.ic_onboarding_sync)
-    Text(text = "Switching screens is easier than ever", style = MaterialTheme.typography.headlineMedium)
-    Text(
-        text = "Pick up where you left off with tabs from other devices now on your homepage.",
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.padding(top = 12.dp),
-    )
-    Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Sign in") }
-    TextButton(onClick = onContinue, modifier = Modifier.padding(top = 8.dp)) { Text("Skip") }
-}
-
-@Composable
-private fun WordsPage(picture: Int, title: String, body: String, onContinue: () -> Unit) {
-    PagePicture(picture)
-    Text(text = title, style = MaterialTheme.typography.headlineMedium)
-    Text(text = body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
-    Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Get started") }
-}
-
-/** The picture at the top of a welcome page, sized so the words below it still fit. */
-@Composable
-private fun PagePicture(id: Int) {
+private fun Page(picture: Int, title: String, body: String) {
     Image(
-        painter = painterResource(id = id),
+        painter = painterResource(id = picture),
         contentDescription = null,
-        modifier = Modifier.size(140.dp).padding(bottom = 12.dp),
+        modifier = Modifier.size(220.dp),
+    )
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineSmall,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = 24.dp),
+    )
+    Text(
+        text = body,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = 12.dp),
     )
 }

@@ -112,11 +112,37 @@ class MainActivity : ComponentActivity() {
                     }
                     if (!onboarded) {
                         OnboardingFlow(
-                            engineId = engineId,
-                            onEngineSelected = { id ->
-                                engineId = id
-                                engineStore.engineId = id
+                            onSetDefault = {
+                                // the phone's own screen; we cannot set it for anybody
+                                runCatching {
+                                    startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS,
+                                        ),
+                                    )
+                                }
                             },
+                            onAddWidget = {
+                                runCatching {
+                                    val manager = android.appwidget.AppWidgetManager.getInstance(applicationContext)
+                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                        manager.requestPinAppWidget(
+                                            android.content.ComponentName(
+                                                applicationContext,
+                                                org.eyesearch.eyebrowse.home.SearchWidget::class.java,
+                                            ),
+                                            null,
+                                            null,
+                                        )
+                                    }
+                                }
+                            },
+                            onAllowNotifications = {
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+                                }
+                            },
+                            onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
                             onFinished = {
                                 if (engineId.isBlank()) {
                                     engineStore.engineId = SearchEngines.DEFAULT.id
