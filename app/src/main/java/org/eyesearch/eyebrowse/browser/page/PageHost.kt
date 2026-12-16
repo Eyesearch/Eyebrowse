@@ -24,16 +24,18 @@ fun PageHost(
     onUrl: (String) -> Unit = {},
 ) {
     AndroidView(
-        factory = { webView },
-        modifier = modifier,
-        update = { view ->
-            view.webViewClient = object : WebViewClient() {
+        factory = {
+            // the client is set once, when the view is made. Setting it on every redraw threw away
+            // a load that was already in progress.
+            webView.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(wv: WebView?, url: String?) {
                     super.onPageFinished(wv, url)
                     onUrl(url.orEmpty())
                     onTitle(wv?.title.orEmpty())
                 }
             }
+            webView
         },
+        modifier = modifier,
     )
 }

@@ -4,6 +4,8 @@
 
 package org.eyesearch.eyebrowse.browser
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import org.eyesearch.eyebrowse.history.HistoryRepository
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
@@ -18,7 +20,8 @@ class BrowserViewModel(
     private val searchTemplate: () -> String = { Constants.SEARCH_TEMPLATE },
 ) : ViewModel() {
 
-    var state: BrowserState = BrowserState()
+    // observable, so a screen that reads it redraws when it changes
+    var state by androidx.compose.runtime.mutableStateOf(BrowserState())
         private set
 
     fun onTextChanged(text: String) {
