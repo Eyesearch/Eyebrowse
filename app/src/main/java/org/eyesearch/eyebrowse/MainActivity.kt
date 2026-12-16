@@ -32,6 +32,7 @@ import org.eyesearch.eyebrowse.menu.privacy.PrivacyScreen
 import org.eyesearch.eyebrowse.menu.security.SecurityScreen
 import org.eyesearch.eyebrowse.home.HomeScreen
 import org.eyesearch.eyebrowse.menu.MenuDrawer
+import kotlinx.coroutines.launch
 import org.eyesearch.eyebrowse.home.PinnedApp
 import org.eyesearch.eyebrowse.home.PinnedAppsRepository
 import org.eyesearch.eyebrowse.onboarding.OnboardingFlow
@@ -251,11 +252,17 @@ class MainActivity : ComponentActivity() {
                         }
                         var showMenu by remember { mutableStateOf(false) }
                         var privateOn by remember { mutableStateOf(privateStore.enabled) }
-                        if (showMenu) {
-                            androidx.compose.material3.AlertDialog(
-                                onDismissRequest = { showMenu = false },
-                                title = { androidx.compose.material3.Text("Menu") },
-                                text = {
+                        val drawerState = androidx.compose.material3.rememberDrawerState(
+                            androidx.compose.material3.DrawerValue.Closed,
+                        )
+                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+
+                        // the menu slides in from the left, over the home screen, the way it should
+                        androidx.compose.material3.ModalNavigationDrawer(
+                            drawerState = drawerState,
+                            gesturesEnabled = true,
+                            drawerContent = {
+                                androidx.compose.material3.ModalDrawerSheet {
                                     MenuDrawer(
                                         privateOn = privateOn,
                                         onTogglePrivate = {
@@ -263,30 +270,26 @@ class MainActivity : ComponentActivity() {
                                             privateStore.enabled = privateOn
                                         },
                                         onOpen = { route ->
-                                            showMenu = false
                                             startUrl = route
+                                            scope.launch { drawerState.close() }
                                         },
                                     )
+                                }
+                            },
+                        ) {
+                            HomeScreen(
+                                appName = getString(R.string.app_name),
+                                tiles = tiles,
+                                recent = recent,
+                                onOpen = { url -> startUrl = url.ifBlank { "" } },
+                                onLongPress = { tile ->
+                                    pinned.remove(tile.url)
+                                    startUrl = null
                                 },
-                                confirmButton = {
-                                    androidx.compose.material3.Button(onClick = { showMenu = false }) {
-                                        androidx.compose.material3.Text("Close")
-                                    }
-                                },
+                                onAdd = { app -> pinned.add(app) },
+                                onOpenMenu = { scope.launch { drawerState.open() } },
                             )
                         }
-                        HomeScreen(
-                            appName = getString(R.string.app_name),
-                            tiles = tiles,
-                            recent = recent,
-                            onOpen = { url -> startUrl = url.ifBlank { "" } },
-                            onLongPress = { tile ->
-                                pinned.remove(tile.url)
-                                startUrl = null
-                            },
-                            onAdd = { app -> pinned.add(app) },
-                            onOpenMenu = { showMenu = true },
-                        )
                     } else {
                         BrowserScreen(
                             viewModel = model,
