@@ -136,8 +136,11 @@ fun OnboardingFlow(
             }
         }
 
-        if (page > 3) {
-            onFinished()
+        // finished is a side effect, not something to do while drawing
+        androidx.compose.runtime.LaunchedEffect(page) {
+            if (page > 3) {
+                onFinished()
+            }
         }
     }
 }

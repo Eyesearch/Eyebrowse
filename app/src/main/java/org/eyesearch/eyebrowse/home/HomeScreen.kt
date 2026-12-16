@@ -6,24 +6,25 @@ package org.eyesearch.eyebrowse.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import coil.compose.AsyncImage
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,12 +39,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import org.eyesearch.eyebrowse.R
 
 /**
  * The home screen: who we are, where to type, the tiles, and where you have been.
  *
- * The name is text, not a picture, so no merge or flavour can put somebody else's name here.
+ * Everything scrolls in one grid on purpose. A grid inside a column with no height is a crash, and
+ * that is what this screen did before it was measured for the first time on a phone.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -55,7 +58,6 @@ fun HomeScreen(
     onLongPress: (PinnedApp) -> Unit,
     onAdd: (PinnedApp) -> Unit = {},
     onOpenMenu: () -> Unit = {},
-    onSignIn: () -> Unit = {},
 ) {
     var adding by remember { mutableStateOf(false) }
 
@@ -69,8 +71,11 @@ fun HomeScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_mark),
                 contentDescription = null,
@@ -81,14 +86,12 @@ fun HomeScreen(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(start = 8.dp),
             )
-            androidx.compose.foundation.layout.Spacer(
-                modifier = Modifier.size(1.dp).weight(1f),
-            )
+            Spacer(modifier = Modifier.size(1.dp).weight(1f))
             IconButton(onClick = onOpenMenu) { Text("\u2630") }
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth().height(48.dp).padding(top = 16.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp).padding(top = 12.dp),
             shape = RoundedCornerShape(24.dp),
             tonalElevation = 2.dp,
         ) {
@@ -99,7 +102,7 @@ fun HomeScreen(
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -121,6 +124,7 @@ fun HomeScreen(
                     }
                 }
             }
+
             items(tiles) { tile ->
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -135,13 +139,8 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        // The site's own icon, fetched from the site, the way every browser shows a
-                        // tile. Nothing is bundled, so nothing goes stale and nothing is borrowed.
                         val bundled = tile.icon?.let { name ->
-                            runCatching {
-                                org.eyesearch.eyebrowse.R.drawable::class.java
-                                    .getField(name).getInt(null)
-                            }.getOrNull()
+                            runCatching { R.drawable::class.java.getField(name).getInt(null) }.getOrNull()
                         }
                         if (bundled != null) {
                             Image(
@@ -164,18 +163,27 @@ fun HomeScreen(
                     }
                 }
             }
-        }
 
-        Text(
-            text = "Recently visited",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 24.dp),
-        )
-        if (recent.isEmpty()) {
-            Text(text = "Nothing visited yet.", modifier = Modifier.padding(top = 8.dp))
-        } else {
-            recent.take(5).forEach { entry ->
-                Text(text = entry, modifier = Modifier.padding(vertical = 4.dp))
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = "Recently visited",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+
+            if (recent.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(text = "Nothing visited yet.", modifier = Modifier.padding(bottom = 16.dp))
+                }
+            } else {
+                items(recent.take(5)) { entry ->
+                    Text(
+                        text = entry,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
             }
         }
     }
