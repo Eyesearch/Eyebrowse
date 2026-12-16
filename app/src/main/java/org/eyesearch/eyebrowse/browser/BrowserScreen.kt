@@ -32,7 +32,11 @@ fun BrowserScreen(
     viewModel: org.eyesearch.eyebrowse.browser.BrowserViewModel,
     settings: PageSettings = PageSettings(),
     downloads: DownloadsRepository? = null,
+    initialUrl: String? = null,
 ) {
+    // A link from another app must open that page, not the home page. This is the bug that made
+    // every incoming link land on the search engine.
+    val firstUrl = initialUrl?.takeIf { it.isNotBlank() } ?: Constants.HOME
     val context = LocalContext.current
     val webView = remember {
         WebView(context).apply {
@@ -48,10 +52,10 @@ fun BrowserScreen(
                     .ifBlank { url.substringAfterLast('/') }
                 downloads?.start(url, name)
             }
-            loadUrl(Constants.HOME)
+            loadUrl(firstUrl)
         }
     }
-    var bar by remember { mutableStateOf(AddressBarState(text = Constants.HOME)) }
+    var bar by remember { mutableStateOf(AddressBarState(text = firstUrl)) }
     var tabCount by remember { mutableStateOf(1) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -79,6 +83,7 @@ fun BrowserScreen(
                 webView.loadUrl(Constants.HOME)
             },
             onShowTabs = { tabCount = viewModel.state.tabCount },
+            titles = viewModel.tabTitles(),
         )
     }
 }

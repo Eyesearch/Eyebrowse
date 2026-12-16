@@ -282,6 +282,7 @@ class MainActivity : ComponentActivity() {
                         BrowserScreen(
                             viewModel = model,
                             downloads = remember { DownloadsRepository(applicationContext) },
+                            initialUrl = startUrl,
                         )
                     }
                 }

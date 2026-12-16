@@ -20,6 +20,7 @@ fun TabsStrip(
     onBack: () -> Unit,
     onNewTab: () -> Unit,
     onShowTabs: () -> Unit,
+    titles: List<String> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
