@@ -230,8 +230,11 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == null) {
                         val pinned = remember { PinnedAppsRepository(applicationContext) }
-                        val tiles = remember { pinned.all() }
-                        val recent = remember { HistoryRepository(applicationContext).all().map { it.title } }
+                        // read again every time home is shown, or a page you just visited is missing
+                        val tiles = remember(startUrl) { pinned.all() }
+                        val recent = remember(startUrl) {
+                            HistoryRepository(applicationContext).all().map { it.title }
+                        }
                         var showMenu by remember { mutableStateOf(false) }
                         var privateOn by remember { mutableStateOf(privateStore.enabled) }
                         if (showMenu) {
