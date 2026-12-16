@@ -79,9 +79,17 @@ class MainActivity : ComponentActivity() {
         consumeAuthLink(intent)
         Startup.clear(applicationContext)
         // If the first screen cannot be drawn, show the reason on the phone instead of closing.
-        Thread.setDefaultUncaughtExceptionHandler { _, error ->
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             Startup.record(applicationContext, error)
-            throw error
+            runCatching {
+                startActivity(
+                    android.content.Intent(applicationContext, ErrorActivity::class.java)
+                        .putExtra(ErrorActivity.EXTRA_TEXT, error.stackTraceToString().take(6000))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+            previous?.uncaughtException(thread, error)
         }
 
         setContent {

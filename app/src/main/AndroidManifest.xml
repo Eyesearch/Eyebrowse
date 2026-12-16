@@ -44,5 +44,9 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_search_info" />
         </receiver>
+        <activity
+            android:name=".ErrorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Eyebrowse" />
     </application>
 </manifest>
