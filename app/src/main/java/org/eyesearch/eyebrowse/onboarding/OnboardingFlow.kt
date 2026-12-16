@@ -24,6 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import org.eyesearch.eyebrowse.R
 import org.eyesearch.eyebrowse.core.search.SearchEngines
 
 /**
@@ -77,6 +81,7 @@ fun OnboardingFlow(
 
 @Composable
 private fun EnginePage(selectedId: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
+    PagePicture(R.drawable.ic_onboarding_welcome)
     Text(text = "Your search, your choice", style = MaterialTheme.typography.headlineMedium)
     Text(
         text = "DuckDuckGo is chosen for you. Change it here, and it stays changed.",
@@ -99,6 +104,7 @@ private fun EnginePage(selectedId: String, onSelect: (String) -> Unit, onContinu
 
 @Composable
 private fun AccountPage(onContinue: () -> Unit) {
+    PagePicture(R.drawable.ic_onboarding_sync)
     Text(text = "Your account, if you want one", style = MaterialTheme.typography.headlineMedium)
     Text(
         text = "An Indo Account carries your bookmarks and history between your phones. Browsing " +
@@ -112,7 +118,18 @@ private fun AccountPage(onContinue: () -> Unit) {
 
 @Composable
 private fun WordsPage(title: String, body: String, onContinue: () -> Unit) {
+    PagePicture(R.drawable.ic_onboarding_key_features)
     Text(text = title, style = MaterialTheme.typography.headlineMedium)
     Text(text = body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
     Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Get started") }
+}
+
+/** The picture at the top of a welcome page, sized so the words below it still fit. */
+@Composable
+private fun PagePicture(id: Int) {
+    Image(
+        painter = painterResource(id = id),
+        contentDescription = null,
+        modifier = Modifier.size(140.dp).padding(bottom = 12.dp),
+    )
 }
