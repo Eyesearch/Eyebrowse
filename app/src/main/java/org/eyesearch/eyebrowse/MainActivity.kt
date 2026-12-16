@@ -57,10 +57,15 @@ class MainActivity : ComponentActivity() {
      * A fragment is used on purpose: a query string is written to history and to logs by things we
      * do not control, a fragment is not. The token is stored, then the fragment is dropped.
      */
-    private fun consumeAuthLink(intent: android.content.Intent?) {
-        val uri = intent?.data ?: return
+    private fun consumeAuthLink(intent: android.content.Intent?): String? {
+        val uri = intent?.data ?: return null
+        if (uri.scheme == "http" || uri.scheme == "https") {
+            // a link from another app: open that page, not the home screen
+            intent.data = null
+            return uri.toString()
+        }
         if (uri.scheme != "indobrowse" || uri.host != "auth") {
-            return
+            return null
         }
         val token = uri.fragment
             ?.split("&")
@@ -70,13 +75,14 @@ class MainActivity : ComponentActivity() {
             AuthSessionStore(applicationContext).token = token
         }
         intent.data = null
+        return null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // the splash is the system's own, so it cannot be cut or drawn wrong by us
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        consumeAuthLink(intent)
+        val incomingUrl = consumeAuthLink(intent)
         Startup.clear(applicationContext)
         // If the first screen cannot be drawn, show the reason on the phone instead of closing.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -111,7 +117,7 @@ class MainActivity : ComponentActivity() {
                 val engineStore = remember { SearchEngineStore(applicationContext) }
                 var onboarded by remember { mutableStateOf(onboarding.done) }
                 var engineId by remember { mutableStateOf(engineStore.engineId) }
-                var startUrl by remember { mutableStateOf<String?>(null) }
+                var startUrl by remember { mutableStateOf(incomingUrl) }
 
                 Surface {
                     val privateStore = remember { PrivateModeStore(applicationContext) }
@@ -125,6 +131,10 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     }
+                    androidx.activity.compose.BackHandler(enabled = startUrl != null) {
+                        startUrl = null
+                    }
+
                     if (!onboarded) {
                         OnboardingFlow(
                             onSetDefault = {

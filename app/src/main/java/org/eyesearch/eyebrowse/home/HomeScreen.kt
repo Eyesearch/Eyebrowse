@@ -139,9 +139,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        val bundled = tile.icon?.let { name ->
-                            runCatching { R.drawable::class.java.getField(name).getInt(null) }.getOrNull()
-                        }
+                        val bundled = bundledIcon(tile.icon)
                         if (bundled != null) {
                             Image(
                                 painter = painterResource(id = bundled),
@@ -187,6 +185,22 @@ fun HomeScreen(
             }
         }
     }
+}
+
+/**
+ * The logo we ship, by name, without reflection.
+ *
+ * Reflection on R fields works in a debug build and can quietly fail in a release one, which would
+ * leave every tile without its logo. A list of names is boring and cannot do that.
+ */
+private fun bundledIcon(name: String?): Int? = when (name) {
+    "ic_indo_workspace" -> R.drawable.ic_indo_workspace
+    "ic_sankalp" -> R.drawable.ic_sankalp
+    "ic_zoho" -> R.drawable.ic_zoho
+    "ic_irctc" -> R.drawable.ic_irctc
+    "ic_digilocker" -> R.drawable.ic_digilocker
+    "ic_passport_seva" -> R.drawable.ic_passport_seva
+    else -> null
 }
 
 /** The icon a site serves for itself. */
