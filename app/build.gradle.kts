@@ -32,8 +32,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // Shrinking stays off until we can watch a real crash log on a device. A release that
+            // closes on the splash is worth less than a release that is 2 MB bigger.
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = signingConfigs.getByName("dev")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

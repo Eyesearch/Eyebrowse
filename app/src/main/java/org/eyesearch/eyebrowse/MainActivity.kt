@@ -77,6 +77,13 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         consumeAuthLink(intent)
+        Startup.clear(applicationContext)
+        // If the first screen cannot be drawn, show the reason on the phone instead of closing.
+        Thread.setDefaultUncaughtExceptionHandler { _, error ->
+            Startup.record(applicationContext, error)
+            throw error
+        }
+
         setContent {
             val themePrefs = remember { ThemePreferences(applicationContext) }
             var mode by remember { mutableStateOf(themePrefs.mode) }
