@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
                 var onboarded by remember { mutableStateOf(onboarding.done) }
                 var engineId by remember { mutableStateOf(engineStore.engineId) }
                 var startUrl by remember { mutableStateOf(incomingUrl) }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
 
                 Surface {
                     val privateStore = remember { PrivateModeStore(applicationContext) }
@@ -255,7 +256,6 @@ class MainActivity : ComponentActivity() {
                         val drawerState = androidx.compose.material3.rememberDrawerState(
                             androidx.compose.material3.DrawerValue.Closed,
                         )
-                        val scope = androidx.compose.runtime.rememberCoroutineScope()
 
                         // the menu slides in from the left, over the home screen, the way it should
                         androidx.compose.material3.ModalNavigationDrawer(
@@ -291,6 +291,27 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     } else {
+                        val browserDrawer = androidx.compose.material3.rememberDrawerState(
+                            androidx.compose.material3.DrawerValue.Closed,
+                        )
+                        androidx.compose.material3.ModalNavigationDrawer(
+                            drawerState = browserDrawer,
+                            gesturesEnabled = true,
+                            drawerContent = {
+                                androidx.compose.material3.ModalDrawerSheet {
+                                    MenuDrawer(
+                                        privateOn = privateStore.enabled,
+                                        onTogglePrivate = {
+                                            privateStore.enabled = !privateStore.enabled
+                                        },
+                                        onOpen = { route ->
+                                            startUrl = route
+                                            scope.launch { browserDrawer.close() }
+                                        },
+                                    )
+                                }
+                            },
+                        ) {
                         BrowserScreen(
                             viewModel = model,
                             downloads = remember { DownloadsRepository(applicationContext) },
@@ -301,7 +322,9 @@ class MainActivity : ComponentActivity() {
                             isBookmarked = { url ->
                                 BookmarksRepository(applicationContext).isBookmarked(url)
                             },
+                            onOpenMenu = { scope.launch { browserDrawer.open() } },
                         )
+                        }
                     }
                 }
             }

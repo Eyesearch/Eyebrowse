@@ -33,6 +33,7 @@ fun BrowserScreen(
     settings: PageSettings = PageSettings(),
     downloads: DownloadsRepository? = null,
     initialUrl: String? = null,
+    onOpenMenu: () -> Unit = {},
     onToggleBookmark: (String, String) -> Boolean = { _, _ -> false },
     isBookmarked: (String) -> Boolean = { false },
 ) {
@@ -61,16 +62,24 @@ fun BrowserScreen(
     var tabCount by remember { mutableStateOf(1) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        AddressBar(
-            state = bar,
-            onTextChange = { bar = bar.copy(text = it) },
-            onGo = { input ->
-                viewModel.resolve(input)?.let { url ->
-                    webView.loadUrl(url)
-                    bar = bar.copy(text = url)
-                }
-            },
-        )
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.IconButton(onClick = onOpenMenu) {
+                androidx.compose.material3.Text("\u2630")
+            }
+            AddressBar(
+                state = bar,
+                onTextChange = { bar = bar.copy(text = it) },
+                onGo = { input ->
+                    viewModel.resolve(input)?.let { url ->
+                        webView.loadUrl(url)
+                        bar = bar.copy(text = url)
+                    }
+                },
+            )
+        }
         PageHost(
             webView = webView,
             modifier = Modifier.fillMaxWidth().weight(1f),
