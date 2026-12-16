@@ -142,7 +142,6 @@ class MainActivity : ComponentActivity() {
                                     requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
                                 }
                             },
-                            onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
                             onFinished = {
                                 if (engineId.isBlank()) {
                                     engineStore.engineId = SearchEngines.DEFAULT.id
@@ -205,7 +204,6 @@ class MainActivity : ComponentActivity() {
                         val session = remember { AuthSessionStore(applicationContext) }
                         ProfileScreen(
                             signedIn = session.isSignedIn(),
-                            onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
                             onSignOut = {
                                 session.signOut()
                                 startUrl = null
@@ -251,7 +249,6 @@ class MainActivity : ComponentActivity() {
                                 startUrl = null
                             },
                             onAdd = { app -> pinned.add(app) },
-                            onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
                             onOpenMenu = { showMenu = true },
                         )
                     } else {
