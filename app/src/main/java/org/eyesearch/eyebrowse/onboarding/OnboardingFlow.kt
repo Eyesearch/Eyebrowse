@@ -84,9 +84,9 @@ fun OnboardingFlow(
 @Composable
 private fun EnginePage(selectedId: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
     PagePicture(R.drawable.ic_onboarding_welcome)
-    Text(text = "Your search, your choice", style = MaterialTheme.typography.headlineMedium)
+    Text(text = "Welcome to a more personal internet", style = MaterialTheme.typography.headlineMedium)
     Text(
-        text = "DuckDuckGo is chosen for you. Change it here, and it stays changed.",
+        text = "More colors. Better privacy. Same commitment to people over profits.",
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.padding(top = 12.dp),
     )
@@ -107,10 +107,9 @@ private fun EnginePage(selectedId: String, onSelect: (String) -> Unit, onContinu
 @Composable
 private fun AccountPage(onContinue: () -> Unit) {
     PagePicture(R.drawable.ic_onboarding_sync)
-    Text(text = "Your account, if you want one", style = MaterialTheme.typography.headlineMedium)
+    Text(text = "Switching screens is easier than ever", style = MaterialTheme.typography.headlineMedium)
     Text(
-        text = "An Indo Account carries your bookmarks and history between your phones. Browsing " +
-            "works without it, and always will.",
+        text = "Pick up where you left off with tabs from other devices now on your homepage.",
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.padding(top = 12.dp),
     )
