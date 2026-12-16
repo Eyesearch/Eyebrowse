@@ -90,6 +90,15 @@ fun BrowserScreen(
                 onToggleBookmark(webView.title.orEmpty(), url)
             },
             isBookmarked = isBookmarked(webView.url.orEmpty()),
+            onCloseTab = { index ->
+                val ids = viewModel.tabIds()
+                ids.getOrNull(index)?.let { id ->
+                    tabCount = viewModel.closeTab(id)
+                    if (tabCount == 1) {
+                        webView.loadUrl(Constants.HOME)
+                    }
+                }
+            },
             titles = viewModel.tabTitles(),
         )
     }

@@ -52,5 +52,7 @@ class BrowserViewModel(
         return tabs.all().size
     }
 
+    fun tabIds(): List<String> = tabs.all().map { it.id }
+
     fun tabTitles(): List<String> = tabs.all().map { it.title.ifBlank { it.url.ifBlank { "New tab" } } }
 }
