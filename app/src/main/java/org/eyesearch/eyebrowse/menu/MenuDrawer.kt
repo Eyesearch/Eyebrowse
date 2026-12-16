@@ -17,8 +17,20 @@ import androidx.compose.ui.unit.dp
 
 /** The drawer: a list of pages, each with its own folder and its own screen. */
 @Composable
-fun MenuDrawer(onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+fun MenuDrawer(
+    onOpen: (String) -> Unit,
+    privateOn: Boolean = false,
+    onTogglePrivate: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(modifier = modifier.fillMaxWidth()) {
+        item {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                TextButton(onClick = onTogglePrivate) {
+                    Text(if (privateOn) "Private mode: on" else "Private mode: off")
+                }
+            }
+        }
         items(PAGES) { page ->
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 TextButton(onClick = { onOpen(page.route) }) { Text(page.title) }

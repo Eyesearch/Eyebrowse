@@ -190,12 +190,18 @@ class MainActivity : ComponentActivity() {
                         val tiles = remember { pinned.all() }
                         val recent = remember { HistoryRepository(applicationContext).all().map { it.title } }
                         var showMenu by remember { mutableStateOf(false) }
+                        var privateOn by remember { mutableStateOf(privateStore.enabled) }
                         if (showMenu) {
                             androidx.compose.material3.AlertDialog(
                                 onDismissRequest = { showMenu = false },
                                 title = { androidx.compose.material3.Text("Menu") },
                                 text = {
                                     MenuDrawer(
+                                        privateOn = privateOn,
+                                        onTogglePrivate = {
+                                            privateOn = !privateOn
+                                            privateStore.enabled = privateOn
+                                        },
                                         onOpen = { route ->
                                             showMenu = false
                                             startUrl = route
