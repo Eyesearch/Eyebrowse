@@ -41,6 +41,7 @@ import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
+import org.eyesearch.eyebrowse.settings.SettingsScreen
 import org.eyesearch.eyebrowse.settings.searchengine.SearchEngineScreen
 import org.eyesearch.eyebrowse.settings.theme.ThemePreferences
 import org.eyesearch.eyebrowse.settings.theme.ThemeScreen
@@ -226,6 +227,8 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == "settings") {
+                        SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "settings/search-engine") {
                         val engineStoreSettings = remember { SearchEngineStore(applicationContext) }
                         SearchEngineScreen(
                             selectedId = engineId,
