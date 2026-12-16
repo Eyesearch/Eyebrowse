@@ -58,11 +58,13 @@ fun OnboardingFlow(
             0 -> EnginePage(engineId, onEngineSelected) { page = 1 }
             1 -> AccountPage { page = 2 }
             2 -> WordsPage(
+                picture = R.drawable.ic_onboarding_key_features,
                 title = "What this browser does not do",
                 body = "No telemetry. No account needed to browse. No Mozilla calls. Your history and " +
                     "bookmarks stay on this phone until you ask them to travel.",
             ) { page = 3 }
             else -> WordsPage(
+                picture = R.drawable.onboarding_ctd_default_browser,
                 title = "The apps you open every day",
                 body = "Your pinned apps sit on the home screen, one tap away. Long press one to change it.",
             ) { onFinished() }
@@ -117,8 +119,8 @@ private fun AccountPage(onContinue: () -> Unit) {
 }
 
 @Composable
-private fun WordsPage(title: String, body: String, onContinue: () -> Unit) {
-    PagePicture(R.drawable.ic_onboarding_key_features)
+private fun WordsPage(picture: Int, title: String, body: String, onContinue: () -> Unit) {
+    PagePicture(picture)
     Text(text = title, style = MaterialTheme.typography.headlineMedium)
     Text(text = body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
     Button(onClick = onContinue, modifier = Modifier.padding(top = 20.dp)) { Text("Get started") }
