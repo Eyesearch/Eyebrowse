@@ -15,7 +15,6 @@ import org.eyesearch.eyebrowse.browser.BrowserScreen
 import org.eyesearch.eyebrowse.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.browser.PrivateModeStore
 import org.eyesearch.eyebrowse.browser.tabs.TabsRepository
-import org.eyesearch.eyebrowse.settings.cleardata.ClearDataScreen
 import org.eyesearch.eyebrowse.settings.homepage.HomepageScreen
 import org.eyesearch.eyebrowse.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.bookmarks.BookmarksRepository
