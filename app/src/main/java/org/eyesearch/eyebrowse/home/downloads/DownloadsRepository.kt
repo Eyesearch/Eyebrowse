@@ -28,7 +28,9 @@ class DownloadsRepository(context: Context) {
         if (url.isBlank()) {
             return false
         }
-        val safeName = name.ifBlank { url.substringAfterLast('/').ifBlank { "download" } }
+        val wanted = name.ifBlank { url.substringAfterLast('/').ifBlank { "download" } }
+        // two files with the same name made the second download fail silently in DownloadManager
+        val safeName = uniqueName(wanted)
         return runCatching {
             val request = DownloadManager.Request(Uri.parse(url)).apply {
                 setTitle(safeName)

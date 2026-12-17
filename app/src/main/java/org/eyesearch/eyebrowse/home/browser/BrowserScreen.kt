@@ -53,7 +53,14 @@ fun BrowserScreen(
                     ?.trim('"')
                     .orEmpty()
                     .ifBlank { url.substringAfterLast('/') }
-                downloads?.start(url, name)
+                val started = downloads?.start(url, name) ?: false
+                if (!started) {
+                    android.widget.Toast.makeText(
+                        context,
+                        "That download could not be started",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
             }
             loadUrl(firstUrl)
         }
