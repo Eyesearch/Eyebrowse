@@ -229,8 +229,6 @@ private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
         },
         dismissButton = { Button(onClick = onDismiss) { Text("Cancel") } },
     )
-
-    )
 }
 
 /** The search bar and its menu button, in one row, in the order the person asked for. */
