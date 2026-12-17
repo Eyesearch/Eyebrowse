@@ -54,6 +54,7 @@ fun HomeScreen(
     onLongPress: (PinnedApp) -> Unit,
     onAdd: (PinnedApp) -> Unit = {},
     onOpenMenu: () -> Unit = {},
+    toolbarAtBottom: Boolean = false,
 ) {
     var adding by remember { mutableStateOf(false) }
 
@@ -82,23 +83,15 @@ fun HomeScreen(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(start = 8.dp),
             )
-            Spacer(modifier = Modifier.size(1.dp).weight(1f))
-            IconButton(onClick = onOpenMenu) { Text("\u2630") }
         }
 
-        Surface(
-            modifier = Modifier.fillMaxWidth().height(48.dp).padding(top = 12.dp),
-            shape = RoundedCornerShape(24.dp),
-            tonalElevation = 2.dp,
-        ) {
-            TextButton(onClick = { onOpen("") }, modifier = Modifier.fillMaxSize()) {
-                Text("Search or enter address")
-            }
+        if (!toolbarAtBottom) {
+            SearchRow(onOpen = onOpen, onOpenMenu = onOpenMenu)
         }
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 16.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -232,4 +225,29 @@ private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
         },
         dismissButton = { Button(onClick = onDismiss) { Text("Cancel") } },
     )
+
+        if (toolbarAtBottom) {
+            SearchRow(onOpen = onOpen, onOpenMenu = onOpenMenu)
+        }
+    }
+}
+
+/** The search bar and its menu button, in one row, in the order the person asked for. */
+@Composable
+private fun SearchRow(onOpen: (String) -> Unit, onOpenMenu: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            modifier = Modifier.weight(1f).height(48.dp),
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 2.dp,
+        ) {
+            TextButton(onClick = { onOpen("") }, modifier = Modifier.fillMaxSize()) {
+                Text("Search or enter address", color = org.eyesearch.eyebrowse.branding.Colours.Ink)
+            }
+        }
+        IconButton(onClick = onOpenMenu) { Text("\u2630") }
+    }
 }

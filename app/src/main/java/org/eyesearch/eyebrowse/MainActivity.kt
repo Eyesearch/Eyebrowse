@@ -40,6 +40,8 @@ import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.home.settings.SettingsScreen
 import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
+import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarPosition
+import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarScreen
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
 import org.eyesearch.eyebrowse.home.settings.theme.ThemePreferences
 import org.eyesearch.eyebrowse.home.settings.theme.ThemeScreen
@@ -120,6 +122,8 @@ class MainActivity : ComponentActivity() {
                 var engineId by remember { mutableStateOf(engineStore.engineId) }
                 var startUrl by remember { mutableStateOf(incomingUrl) }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
+                val toolbarPrefs = remember { ToolbarPosition(applicationContext) }
+                var toolbarAtBottom by remember { mutableStateOf(toolbarPrefs.atBottom) }
 
                 Surface {
                     val privateStore = remember { PrivateModeStore(applicationContext) }
@@ -253,6 +257,14 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "settings/toolbar") {
+                        ToolbarScreen(
+                            atBottom = toolbarAtBottom,
+                            onSelect = { bottom ->
+                                toolbarAtBottom = bottom
+                                toolbarPrefs.atBottom = bottom
+                            },
+                        )
                     } else if (startUrl == "settings/default-browser") {
                         val current = remember(startUrl) {
                             val resolver = packageManager.resolveActivity(
@@ -339,6 +351,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onAdd = { app -> pinned.add(app) },
                                 onOpenMenu = { scope.launch { drawerState.open() } },
+                                toolbarAtBottom = toolbarAtBottom,
                             )
                         }
                     } else {
@@ -374,6 +387,7 @@ class MainActivity : ComponentActivity() {
                                 BookmarksRepository(applicationContext).isBookmarked(url)
                             },
                             onOpenMenu = { scope.launch { browserDrawer.open() } },
+                            toolbarAtBottom = toolbarAtBottom,
                         )
                         }
                     }

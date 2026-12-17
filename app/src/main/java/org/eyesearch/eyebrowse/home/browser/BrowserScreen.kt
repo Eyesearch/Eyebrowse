@@ -30,6 +30,7 @@ fun BrowserScreen(
     downloads: DownloadsRepository? = null,
     initialUrl: String? = null,
     onOpenMenu: () -> Unit = {},
+    toolbarAtBottom: Boolean = false,
     onToggleBookmark: (String, String) -> Boolean = { _, _ -> false },
     isBookmarked: (String) -> Boolean = { false },
 ) {
@@ -67,23 +68,14 @@ fun BrowserScreen(
     var tabCount by remember { mutableStateOf(1) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            androidx.compose.material3.IconButton(onClick = onOpenMenu) {
-                androidx.compose.material3.Text("\u2630")
+        val go: (String) -> Unit = { input ->
+            viewModel.resolve(input)?.let { url ->
+                webView.loadUrl(url)
+                bar = bar.copy(text = url)
             }
-            AddressBar(
-                state = bar,
-                onTextChange = { bar = bar.copy(text = it) },
-                onGo = { input ->
-                    viewModel.resolve(input)?.let { url ->
-                        webView.loadUrl(url)
-                        bar = bar.copy(text = url)
-                    }
-                },
-            )
+        }
+        if (!toolbarAtBottom) {
+            BrowserToolbar(bar, { bar = bar.copy(text = it) }, go, onOpenMenu)
         }
         PageHost(
             webView = webView,
@@ -93,6 +85,9 @@ fun BrowserScreen(
                 bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
             },
         )
+        if (toolbarAtBottom) {
+            BrowserToolbar(bar, { bar = bar.copy(text = it) }, go, onOpenMenu)
+        }
         TabsStrip(
             tabCount = tabCount,
             onBack = { if (webView.canGoBack()) webView.goBack() },
@@ -117,5 +112,29 @@ fun BrowserScreen(
             },
             titles = viewModel.tabTitles(),
         )
+    }
+}
+
+/** The address bar with the menu button on its right, in one row. */
+@androidx.compose.runtime.Composable
+private fun BrowserToolbar(
+    bar: AddressBarState,
+    onTextChange: (String) -> Unit,
+    onGo: (String) -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        AddressBar(
+            state = bar,
+            onTextChange = onTextChange,
+            onGo = onGo,
+            modifier = Modifier.weight(1f),
+        )
+        androidx.compose.material3.IconButton(onClick = onOpenMenu) {
+            androidx.compose.material3.Text("\u2630")
+        }
     }
 }

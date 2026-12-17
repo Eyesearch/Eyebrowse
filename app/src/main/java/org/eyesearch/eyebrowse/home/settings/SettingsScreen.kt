@@ -40,6 +40,7 @@ fun SettingsScreen(onOpen: (String) -> Unit) = AppPageChrome(
 /** The pages inside settings, in the order a person looks for them. */
 val SETTINGS = listOf(
     "Default browser" to "settings/default-browser",
+    "Toolbar" to "settings/toolbar",
     "Search engine" to "settings/search-engine",
     "Theme" to "settings/theme",
     "Homepage" to "settings/homepage",
