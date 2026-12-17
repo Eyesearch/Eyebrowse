@@ -32,6 +32,7 @@ import org.eyesearch.eyebrowse.home.menu.privacy.PrivacyScreen
 import org.eyesearch.eyebrowse.home.menu.security.SecurityScreen
 import org.eyesearch.eyebrowse.home.HomeScreen
 import org.eyesearch.eyebrowse.home.menu.MenuDrawer
+import org.eyesearch.eyebrowse.home.menu.PageFrame
 import kotlinx.coroutines.launch
 import org.eyesearch.eyebrowse.home.PinnedApp
 import org.eyesearch.eyebrowse.home.PinnedAppsRepository
@@ -139,6 +140,33 @@ class MainActivity : ComponentActivity() {
                         startUrl = null
                     }
 
+                    val pageDrawer = androidx.compose.material3.rememberDrawerState(
+                        androidx.compose.material3.DrawerValue.Closed,
+                    )
+
+                    androidx.compose.material3.ModalNavigationDrawer(
+                        drawerState = pageDrawer,
+                        gesturesEnabled = true,
+                        drawerContent = {
+                            androidx.compose.material3.ModalDrawerSheet {
+                                MenuDrawer(
+                                    privateOn = privateStore.enabled,
+                                    onTogglePrivate = {
+                                        privateStore.enabled = !privateStore.enabled
+                                    },
+                                    onOpen = { route ->
+                                        startUrl = route
+                                        scope.launch { pageDrawer.close() }
+                                    },
+                                )
+                            }
+                        },
+                    ) {
+                    PageFrame(
+                        showBar = onboarded && startUrl != null,
+                        onBack = { startUrl = null },
+                        onMenu = { scope.launch { pageDrawer.open() } },
+                    ) {
                     if (!onboarded) {
                         OnboardingFlow(
                             onSetDefault = {
@@ -328,6 +356,8 @@ class MainActivity : ComponentActivity() {
                             onOpenMenu = { scope.launch { browserDrawer.open() } },
                         )
                         }
+                    }
+                    }
                     }
                 }
             }
