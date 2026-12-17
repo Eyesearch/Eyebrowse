@@ -40,6 +40,7 @@ import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.home.settings.SettingsScreen
 import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
+import org.eyesearch.eyebrowse.home.settings.notifications.NotificationsScreen
 import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarPosition
 import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarScreen
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
@@ -266,6 +267,24 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "settings/notifications") {
+                        var allowed by remember(startUrl) {
+                            mutableStateOf(
+                                androidx.core.content.ContextCompat.checkSelfPermission(
+                                    applicationContext,
+                                    android.Manifest.permission.POST_NOTIFICATIONS,
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED,
+                            )
+                        }
+                        NotificationsScreen(
+                            allowed = allowed,
+                            onToggle = { on ->
+                                if (on && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+                                }
+                                allowed = on
+                            },
+                        )
                     } else if (startUrl == "settings/toolbar") {
                         ToolbarScreen(
                             atBottom = toolbarAtBottom,

@@ -30,6 +30,10 @@ fun PageFrame(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) { Text("\u2190") }
+                // the menu stays on the right, where it is on home and in the browser
+                androidx.compose.foundation.layout.Spacer(
+                    modifier = Modifier.weight(1f),
+                )
                 IconButton(onClick = onMenu) { Text("\u2630") }
             }
         }
