@@ -42,6 +42,7 @@ val SETTINGS = listOf(
     "Default browser" to "settings/default-browser",
     "Toolbar" to "settings/toolbar",
     "Notifications" to "settings/notifications",
+    "Sync" to "settings/sync",
     "Search engine" to "settings/search-engine",
     "Theme" to "settings/theme",
     "Homepage" to "settings/homepage",

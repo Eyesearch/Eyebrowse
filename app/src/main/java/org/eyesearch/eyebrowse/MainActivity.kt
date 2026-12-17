@@ -40,6 +40,8 @@ import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.home.settings.SettingsScreen
 import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
 import org.eyesearch.eyebrowse.home.settings.notifications.NotificationsScreen
+import org.eyesearch.eyebrowse.home.settings.sync.SyncRepository
+import org.eyesearch.eyebrowse.home.settings.sync.SyncScreen
 import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarPosition
 import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarScreen
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
@@ -262,6 +264,22 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "settings/sync") {
+                        val sync = remember { SyncRepository(applicationContext) }
+                        var result by remember { mutableStateOf("") }
+                        val session = remember { AuthSessionStore(applicationContext) }
+                        SyncScreen(
+                            signedIn = remember(startUrl) { session.isSignedIn() },
+                            lastResult = result,
+                            onSync = {
+                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    val report = sync.syncBookmarks()
+                                    scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                                        result = "${report.note}: ${report.sent} sent, ${report.received} new"
+                                    }
+                                }
+                            },
+                        )
                     } else if (startUrl == "settings/notifications") {
                         var allowed by remember(startUrl) {
                             mutableStateOf(
