@@ -1,7 +1,7 @@
 package org.eyesearch.eyebrowse.home.settings.sync
 
 import android.content.Context
-import org.eyesearch.eyebrowse.bookmarks.BookmarksRepository
+import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.json.JSONArray
