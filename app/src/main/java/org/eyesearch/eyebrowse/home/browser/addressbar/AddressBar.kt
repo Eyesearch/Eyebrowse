@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 
 /** The bar itself. It shows an address and hands back what a person typed. */
@@ -22,7 +23,7 @@ fun AddressBar(
     focusNow: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val focus = androidx.compose.ui.focus.rememberFocusRequester()
+    val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(focusNow) {
         if (focusNow) {
             runCatching { focus.requestFocus() }
