@@ -107,7 +107,13 @@ fun BrowserScreen(
                 viewModel.normalIds().getOrNull(index)?.let { tabCount = viewModel.closeTab(it) }
             },
             onCloseIncognito = { index ->
-                viewModel.incognitoIds().getOrNull(index)?.let { tabCount = viewModel.closeTab(it) }
+                viewModel.incognitoIds().getOrNull(index)?.let { id ->
+                    tabCount = viewModel.closeTab(id)
+                    // the last incognito tab takes its cookies and cache with it
+                    if (viewModel.incognitoIds().isEmpty()) {
+                        IncognitoSession.clear(context)
+                    }
+                }
             },
             onNewIncognito = {
                 tabCount = viewModel.newTab(incognito = true)
