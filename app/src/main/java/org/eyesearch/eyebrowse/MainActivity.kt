@@ -88,6 +88,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val incomingUrl = consumeAuthLink(intent)
         Startup.clear(applicationContext)
+        // the lists refresh themselves once a week; nobody has to press Update
+        org.eyesearch.eyebrowse.home.menu.externals.ExternalsRefreshWorker.schedule(applicationContext)
         // If the first screen cannot be drawn, show the reason on the phone instead of closing.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
