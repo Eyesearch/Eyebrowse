@@ -19,6 +19,7 @@ fun PageHost(
     onTitle: (String) -> Unit = {},
     onUrl: (String) -> Unit = {},
     blockedHosts: () -> Set<String> = { emptySet() },
+    onLoadFailed: (String) -> Unit = {},
 ) {
     AndroidView(
         factory = {
@@ -39,6 +40,17 @@ fun PageHost(
                         )
                     }
                     return null
+                }
+
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: android.webkit.WebResourceRequest?,
+                    error: android.webkit.WebResourceError?,
+                ) {
+                    // only the page itself, not its pictures
+                    if (request?.isForMainFrame == true) {
+                        onLoadFailed(request.url.toString())
+                    }
                 }
 
                 override fun onPageFinished(wv: WebView?, url: String?) {

@@ -74,12 +74,24 @@ fun BrowserScreen(
         mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
     }
     var tabCount by remember { mutableStateOf(1) }
+    var pendingSearch by remember { mutableStateOf<String?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
-            viewModel.resolve(input)?.let { url ->
-                webView.loadUrl(url)
-                bar = bar.copy(text = url)
+            val text = input.trim()
+            val looksLikeName = text.isNotEmpty() && !text.contains(' ') &&
+                !text.contains('.') && !text.startsWith("http")
+            if (looksLikeName) {
+                // a name may be a site. Try it, and let the page host fall back to a search if the
+                // site does not answer.
+                pendingSearch = text
+                webView.loadUrl("https://${text.lowercase()}.com")
+                bar = bar.copy(text = text)
+            } else {
+                viewModel.resolve(text)?.let { url ->
+                    webView.loadUrl(url)
+                    bar = bar.copy(text = url)
+                }
             }
         }
         if (!toolbarAtBottom) {
@@ -90,6 +102,16 @@ fun BrowserScreen(
             modifier = Modifier.fillMaxWidth().weight(1f),
             onTitle = { title -> viewModel.onNavigated(webView.url.orEmpty(), title) },
             blockedHosts = { blocked },
+            onLoadFailed = { failedUrl ->
+                val name = pendingSearch
+                if (name != null && failedUrl.contains("${name.lowercase()}.com")) {
+                    pendingSearch = null
+                    viewModel.resolve(name)?.let { searchUrl ->
+                        webView.loadUrl(searchUrl)
+                        bar = bar.copy(text = searchUrl)
+                    }
+                }
+            },
             onUrl = { url ->
                 bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
             },
