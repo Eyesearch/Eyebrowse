@@ -43,30 +43,33 @@ fun BrowserScreen(
     val blocked = remember {
         org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository(context).blockedHosts()
     }
-    val webView = remember {
-        WebView(context).apply {
-            // the WebView's own settings object, which shares the name with our PageSettings
-            this.settings.javaScriptEnabled = settings.javaScript
-            this.settings.domStorageEnabled = settings.domStorage
-            this.settings.useWideViewPort = settings.wideViewport
-            setDownloadListener { url, _, contentDisposition, mimeType, _ ->
-                val name = contentDisposition
-                    ?.substringAfter("filename=", "")
-                    ?.trim('"')
-                    .orEmpty()
-                    .ifBlank { url.substringAfterLast('/') }
-                val started = downloads?.start(url, name) ?: false
-                if (!started) {
-                    android.widget.Toast.makeText(
-                        context,
-                        "That download could not be started",
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
-                }
+    // one page per tab: a tab that cannot keep its page is not a tab
+    val pages = remember { mutableMapOf<String, WebView>() }
+    var currentId by remember { mutableStateOf(viewModel.tabIds().first()) }
+
+    fun newPage(url: String): WebView = WebView(context).apply {
+        this.settings.javaScriptEnabled = settings.javaScript
+        this.settings.domStorageEnabled = settings.domStorage
+        this.settings.useWideViewPort = settings.wideViewport
+        setDownloadListener { downloadUrl, _, contentDisposition, _, _ ->
+            val name = contentDisposition
+                ?.substringAfter("filename=", "")
+                ?.trim('"')
+                .orEmpty()
+                .ifBlank { downloadUrl.substringAfterLast('/') }
+            val started = downloads?.start(downloadUrl, name) ?: false
+            if (!started) {
+                android.widget.Toast.makeText(
+                    context,
+                    "That download could not be started",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
             }
-            loadUrl(firstUrl)
         }
+        loadUrl(url)
     }
+
+    val webView = pages.getOrPut(currentId) { newPage(firstUrl) }
     var bar by remember {
         mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
     }
@@ -99,17 +102,32 @@ fun BrowserScreen(
             onBack = { if (webView.canGoBack()) webView.goBack() },
             onNewTab = {
                 tabCount = viewModel.newTab()
-                webView.loadUrl(Constants.HOME)
+                currentId = viewModel.tabIds().last()
+                bar = bar.copy(text = "")
             },
             onShowTabs = { tabCount = viewModel.state.tabCount },
             normalTitles = viewModel.normalTitles(),
             incognitoTitles = viewModel.incognitoTitles(),
+            onSelectNormal = { index ->
+                viewModel.normalIds().getOrNull(index)?.let { id ->
+                    currentId = id
+                    bar = bar.copy(text = pages[id]?.url.orEmpty().let {
+                        if (it == "about:blank") "" else it
+                    })
+                }
+            },
             onCloseNormal = { index ->
-                viewModel.normalIds().getOrNull(index)?.let { tabCount = viewModel.closeTab(it) }
+                viewModel.normalIds().getOrNull(index)?.let { id ->
+                    pages.remove(id)?.destroy()
+                    tabCount = viewModel.closeTab(id)
+                    currentId = viewModel.tabIds().first()
+                }
             },
             onCloseIncognito = { index ->
                 viewModel.incognitoIds().getOrNull(index)?.let { id ->
+                    pages.remove(id)?.destroy()
                     tabCount = viewModel.closeTab(id)
+                    currentId = viewModel.tabIds().first()
                     // the last incognito tab takes its cookies and cache with it
                     if (viewModel.incognitoIds().isEmpty()) {
                         IncognitoSession.clear(context)
@@ -118,7 +136,8 @@ fun BrowserScreen(
             },
             onNewIncognito = {
                 tabCount = viewModel.newTab(incognito = true)
-                webView.loadUrl(Constants.HOME)
+                currentId = viewModel.tabIds().last()
+                bar = bar.copy(text = "")
             },
             onBookmark = {
                 val url = webView.url.orEmpty()

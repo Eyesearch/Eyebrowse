@@ -32,6 +32,7 @@ fun TabsStrip(
     onShowTabs: () -> Unit,
     normalTitles: List<String> = emptyList(),
     incognitoTitles: List<String> = emptyList(),
+    onSelectNormal: (Int) -> Unit = {},
     onCloseNormal: (Int) -> Unit = {},
     onCloseIncognito: (Int) -> Unit = {},
     onNewIncognito: () -> Unit = {},
@@ -53,7 +54,13 @@ fun TabsStrip(
                     }
                     normalTitles.forEachIndexed { index, title ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                            Text(text = title, modifier = Modifier.weight(1f))
+                            TextButton(
+                                onClick = {
+                                    onSelectNormal(index)
+                                    showing = false
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(title) }
                             TextButton(onClick = { onCloseNormal(index) }) { Text("Close") }
                         }
                     }
