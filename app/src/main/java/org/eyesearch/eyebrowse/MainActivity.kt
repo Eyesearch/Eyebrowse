@@ -181,11 +181,11 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == "menu/favorites") {
-                        FavoritesScreen(items = remember { BookmarksRepository(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
+                        FavoritesScreen(items = remember(startUrl) { BookmarksRepository(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/history") {
-                        MenuHistoryScreen(items = remember { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
+                        MenuHistoryScreen(items = remember(startUrl) { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/downloads") {
-                        MenuDownloadsScreen(items = remember { org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
+                        MenuDownloadsScreen(items = remember(startUrl) { org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/externals") {
                         val externals = remember { ExternalsRepository(applicationContext) }
                         var enabled by remember(startUrl) { mutableStateOf(externals.enabled()) }
