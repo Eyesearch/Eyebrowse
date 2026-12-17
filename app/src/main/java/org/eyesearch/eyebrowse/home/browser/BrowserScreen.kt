@@ -61,7 +61,9 @@ fun BrowserScreen(
             loadUrl(firstUrl)
         }
     }
-    var bar by remember { mutableStateOf(AddressBarState(text = firstUrl)) }
+    var bar by remember {
+        mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
+    }
     var tabCount by remember { mutableStateOf(1) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -87,7 +89,9 @@ fun BrowserScreen(
             webView = webView,
             modifier = Modifier.fillMaxWidth().weight(1f),
             onTitle = { title -> viewModel.onNavigated(webView.url.orEmpty(), title) },
-            onUrl = { url -> bar = bar.copy(text = url) },
+            onUrl = { url ->
+                bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
+            },
         )
         TabsStrip(
             tabCount = tabCount,
