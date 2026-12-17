@@ -45,7 +45,6 @@ fun AddressBar(
             // pressing Go on the keyboard did nothing at all before this
             keyboardActions = KeyboardActions(onGo = { onGo(state.text) }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
