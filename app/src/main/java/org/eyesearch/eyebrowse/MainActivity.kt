@@ -39,6 +39,7 @@ import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
 import org.eyesearch.eyebrowse.home.settings.SettingsScreen
+import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
 import org.eyesearch.eyebrowse.home.settings.theme.ThemePreferences
 import org.eyesearch.eyebrowse.home.settings.theme.ThemeScreen
@@ -252,6 +253,29 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "settings/default-browser") {
+                        val current = remember(startUrl) {
+                            val resolver = packageManager.resolveActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://example.com"),
+                                ),
+                                0,
+                            )
+                            resolver?.activityInfo?.packageName == packageName
+                        }
+                        DefaultBrowserScreen(
+                            isDefault = current,
+                            onOpenSettings = {
+                                runCatching {
+                                    startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS,
+                                        ),
+                                    )
+                                }
+                            },
+                        )
                     } else if (startUrl == "settings/search-engine") {
                         val engineStoreSettings = remember { SearchEngineStore(applicationContext) }
                         SearchEngineScreen(
