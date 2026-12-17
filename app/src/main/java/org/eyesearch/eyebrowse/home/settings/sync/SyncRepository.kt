@@ -18,6 +18,7 @@ import java.net.URL
 class SyncRepository(private val context: Context) {
 
     private val bookmarks = BookmarksRepository(context)
+    private val history = org.eyesearch.eyebrowse.home.history.HistoryRepository(context)
     private val session = AuthSessionStore(context)
 
     data class Report(val sent: Int, val received: Int, val note: String)
@@ -52,6 +53,39 @@ class SyncRepository(private val context: Context) {
             }
         }
         return Report(mine.size, added, "Synced")
+    }
+
+    /** The visits, sent the same way. Additions only, for the same reason. */
+    fun syncHistory(): Report {
+        val token = session.token ?: return Report(0, 0, "Not signed in")
+        val mine = history.all()
+        val payload = JSONArray()
+        mine.forEach { payload.put(JSONObject().put("title", it.title).put("url", it.url).put("at", it.at)) }
+
+        val (code, body) = request(
+            path = "/api/v1/app/sync/history",
+            method = "POST",
+            token = token,
+            body = JSONObject().put("visits", payload).toString(),
+        )
+        if (code !in 200..299) {
+            return Report(0, 0, if (code == 401) "Session ended" else "The service answered $code")
+        }
+
+        val received = runCatching {
+            JSONObject(body).optJSONArray("visits") ?: JSONArray()
+        }.getOrDefault(JSONArray())
+
+        var added = 0
+        for (index in 0 until received.length()) {
+            val item = received.getJSONObject(index)
+            val url = item.optString("url")
+            if (url.isNotBlank()) {
+                history.record(item.optString("title"), url)
+                added += 1
+            }
+        }
+        return Report(mine.size, added, "History synced")
     }
 
     private fun request(path: String, method: String, token: String, body: String): Pair<Int, String> {

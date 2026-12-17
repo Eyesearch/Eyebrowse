@@ -273,9 +273,15 @@ class MainActivity : ComponentActivity() {
                             lastResult = result,
                             onSync = {
                                 scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                    val report = sync.syncBookmarks()
+                                    val marks = sync.syncBookmarks()
+                                    val visits = sync.syncHistory()
                                     scope.launch(kotlinx.coroutines.Dispatchers.Main) {
-                                        result = "${report.note}: ${report.sent} sent, ${report.received} new"
+                                        result = if (marks.note.startsWith("Session") || visits.note.startsWith("Session")) {
+                                            "Session ended. Sign in again from Profile."
+                                        } else {
+                                            "Bookmarks ${marks.sent} sent, ${marks.received} new. " +
+                                                "History ${visits.sent} sent, ${visits.received} new."
+                                        }
                                     }
                                 }
                             },
