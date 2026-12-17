@@ -26,7 +26,10 @@ fun AddressBar(
             value = state.text,
             onValueChange = onTextChange,
             singleLine = true,
-            placeholder = { Text("Search or enter address") },
+            placeholder = { Text("Search or enter address", color = org.eyesearch.eyebrowse.branding.Colours.Ink) },
+            textStyle = androidx.compose.ui.text.TextStyle(
+                color = org.eyesearch.eyebrowse.branding.Colours.Ink,
+            ),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Go,

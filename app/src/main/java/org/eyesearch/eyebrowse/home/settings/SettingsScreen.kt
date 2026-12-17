@@ -27,7 +27,11 @@ fun SettingsScreen(onOpen: (String) -> Unit) = AppPageChrome(
                 onClick = { onOpen(route) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             ) {
-                Text(text = label, modifier = Modifier.fillMaxWidth())
+                Text(
+                    text = label,
+                    color = org.eyesearch.eyebrowse.branding.Colours.Ink,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
