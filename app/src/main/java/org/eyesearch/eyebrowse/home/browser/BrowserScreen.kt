@@ -37,11 +37,11 @@ fun BrowserScreen(
     // A link from another app must open that page, not the home page. This is the bug that made
     // every incoming link land on the search engine.
     val firstUrl = initialUrl?.takeIf { it.isNotBlank() } ?: Constants.HOME
+    val context = LocalContext.current
     // read once per screen: the lists change rarely and a file read per request would be waste
     val blocked = remember {
         org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository(context).blockedHosts()
     }
-    val context = LocalContext.current
     val webView = remember {
         WebView(context).apply {
             // the WebView's own settings object, which shares the name with our PageSettings

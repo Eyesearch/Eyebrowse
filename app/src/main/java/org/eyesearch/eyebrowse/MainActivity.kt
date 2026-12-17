@@ -220,7 +220,7 @@ class MainActivity : ComponentActivity() {
                         var refresh by remember { mutableStateOf(0) }
                         ExternalsScreen(
                             items = remember { externals.all() },
-                            downloadedAt = { id -> remember(refresh, id) { externals.downloadedAt(id) } },
+                            downloadedAt = { id -> externals.downloadedAt(id) },
                             onDownload = { item ->
                                 scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                     val kept = externals.download(item)
