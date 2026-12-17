@@ -217,15 +217,24 @@ class MainActivity : ComponentActivity() {
                         MenuDownloadsScreen(items = remember(startUrl) { org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/externals") {
                         val externals = remember { ExternalsRepository(applicationContext) }
-                        var enabled by remember(startUrl) { mutableStateOf(externals.enabled()) }
+                        var refresh by remember { mutableStateOf(0) }
                         ExternalsScreen(
                             items = remember { externals.all() },
-                            enabled = enabled,
-                            onToggle = { item ->
-                                val on = item.id !in enabled
-                                externals.setEnabled(item.id, on)
-                                enabled = externals.enabled()
+                            downloadedAt = { id -> remember(refresh, id) { externals.downloadedAt(id) } },
+                            onDownload = { item ->
+                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    val kept = externals.download(item)
+                                    scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                                        android.widget.Toast.makeText(
+                                            applicationContext,
+                                            if (kept > 0) "$kept hosts blocked" else "That list could not be downloaded",
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                        refresh += 1
+                                    }
+                                }
                             },
+                            onOpenHome = { url -> startUrl = url },
                         )
                     } else if (startUrl == "menu/privacy") {
                         PrivacyScreen()

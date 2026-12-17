@@ -18,12 +18,29 @@ fun PageHost(
     modifier: Modifier = Modifier,
     onTitle: (String) -> Unit = {},
     onUrl: (String) -> Unit = {},
+    blockedHosts: () -> Set<String> = { emptySet() },
 ) {
     AndroidView(
         factory = {
             // the client is set once, when the view is made. Setting it on every redraw threw away
             // a load that was already in progress.
             webView.webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: android.webkit.WebResourceRequest?,
+                ): android.webkit.WebResourceResponse? {
+                    val host = request?.url?.host ?: return null
+                    val blocked = blockedHosts()
+                    if (blocked.isNotEmpty() && blocked.any { host == it || host.endsWith(".$it") }) {
+                        return android.webkit.WebResourceResponse(
+                            "text/plain",
+                            "utf-8",
+                            java.io.ByteArrayInputStream(ByteArray(0)),
+                        )
+                    }
+                    return null
+                }
+
                 override fun onPageFinished(wv: WebView?, url: String?) {
                     super.onPageFinished(wv, url)
                     onUrl(url.orEmpty())
