@@ -19,8 +19,15 @@ fun AddressBar(
     state: AddressBarState,
     onTextChange: (String) -> Unit,
     onGo: (String) -> Unit,
+    focusNow: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val focus = androidx.compose.ui.focus.rememberFocusRequester()
+    androidx.compose.runtime.LaunchedEffect(focusNow) {
+        if (focusNow) {
+            runCatching { focus.requestFocus() }
+        }
+    }
     Row(modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
         OutlinedTextField(
             value = state.text,
@@ -36,6 +43,7 @@ fun AddressBar(
             ),
             // pressing Go on the keyboard did nothing at all before this
             keyboardActions = KeyboardActions(onGo = { onGo(state.text) }),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
             modifier = Modifier.fillMaxWidth(),
         )
     }

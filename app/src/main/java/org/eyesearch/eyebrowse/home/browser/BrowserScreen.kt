@@ -31,6 +31,7 @@ fun BrowserScreen(
     initialUrl: String? = null,
     onOpenMenu: () -> Unit = {},
     toolbarAtBottom: Boolean = false,
+    focusBar: Boolean = false,
     onToggleBookmark: (String, String) -> Boolean = { _, _ -> false },
     isBookmarked: (String) -> Boolean = { false },
 ) {
@@ -79,7 +80,7 @@ fun BrowserScreen(
             }
         }
         if (!toolbarAtBottom) {
-            BrowserToolbar(bar, { bar = bar.copy(text = it) }, go, onOpenMenu)
+            BrowserToolbar(bar, { bar = bar.copy(text = it) }, go, onOpenMenu, focusBar)
         }
         PageHost(
             webView = webView,
@@ -91,7 +92,7 @@ fun BrowserScreen(
             },
         )
         if (toolbarAtBottom) {
-            BrowserToolbar(bar, { bar = bar.copy(text = it) }, go, onOpenMenu)
+            BrowserToolbar(bar, { bar = bar.copy(text = it) }, go, onOpenMenu, focusBar)
         }
         TabsStrip(
             tabCount = tabCount,
@@ -135,6 +136,7 @@ private fun BrowserToolbar(
     onTextChange: (String) -> Unit,
     onGo: (String) -> Unit,
     onOpenMenu: () -> Unit,
+    focusBar: Boolean = false,
 ) {
     androidx.compose.foundation.layout.Row(
         modifier = Modifier.fillMaxWidth(),
@@ -144,6 +146,7 @@ private fun BrowserToolbar(
             state = bar,
             onTextChange = onTextChange,
             onGo = onGo,
+            focusNow = focusBar,
             modifier = Modifier.weight(1f),
         )
         androidx.compose.material3.IconButton(onClick = onOpenMenu) {

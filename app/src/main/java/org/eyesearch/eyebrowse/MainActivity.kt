@@ -361,6 +361,8 @@ class MainActivity : ComponentActivity() {
                                 appName = getString(R.string.app_name),
                                 tiles = tiles,
                                 recent = recent,
+                                // an empty url means "let me type": the browser opens with the cursor
+                                // in the bar, so the search goes to the engine and nowhere else
                                 onOpen = { url -> startUrl = url.ifBlank { "" } },
                                 onLongPress = { tile ->
                                     pinned.remove(tile.url)
@@ -393,6 +395,7 @@ class MainActivity : ComponentActivity() {
                             viewModel = model,
                             downloads = remember { DownloadsRepository(applicationContext) },
                             initialUrl = startUrl,
+                            focusBar = startUrl == "",
                             onToggleBookmark = { title, url ->
                                 BookmarksRepository(applicationContext).toggle(title, url)
                             },
