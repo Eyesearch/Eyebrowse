@@ -9,7 +9,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import org.eyesearch.eyebrowse.home.browser.BrowserScreen
 import org.eyesearch.eyebrowse.home.browser.BrowserViewModel
-import org.eyesearch.eyebrowse.home.browser.PrivateModeStore
 import org.eyesearch.eyebrowse.home.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.home.settings.homepage.HomepageScreen
 import org.eyesearch.eyebrowse.home.downloads.DownloadsRepository
@@ -129,12 +128,10 @@ class MainActivity : ComponentActivity() {
                 var toolbarAtBottom by remember { mutableStateOf(toolbarPrefs.atBottom) }
 
                 Surface {
-                    val privateStore = remember { PrivateModeStore(applicationContext) }
                     val model = remember {
                         BrowserViewModel(
                             tabs = TabsRepository(),
                             history = HistoryRepository(applicationContext),
-                            privateMode = { privateStore.enabled },
                             searchTemplate = {
                                 SearchEngines.byId(engineStore.engineId).template
                             },
@@ -154,10 +151,6 @@ class MainActivity : ComponentActivity() {
                         drawerContent = {
                             androidx.compose.material3.ModalDrawerSheet {
                                 MenuDrawer(
-                                    privateOn = privateStore.enabled,
-                                    onTogglePrivate = {
-                                        privateStore.enabled = !privateStore.enabled
-                                    },
                                     onOpen = { route ->
                                         startUrl = route
                                         scope.launch { pageDrawer.close() }
@@ -345,7 +338,6 @@ class MainActivity : ComponentActivity() {
                             HistoryRepository(applicationContext).all().map { it.title }
                         }
                         var showMenu by remember { mutableStateOf(false) }
-                        var privateOn by remember { mutableStateOf(privateStore.enabled) }
                         val drawerState = androidx.compose.material3.rememberDrawerState(
                             androidx.compose.material3.DrawerValue.Closed,
                         )
@@ -357,11 +349,6 @@ class MainActivity : ComponentActivity() {
                             drawerContent = {
                                 androidx.compose.material3.ModalDrawerSheet {
                                     MenuDrawer(
-                                        privateOn = privateOn,
-                                        onTogglePrivate = {
-                                            privateOn = !privateOn
-                                            privateStore.enabled = privateOn
-                                        },
                                         onOpen = { route ->
                                             startUrl = route
                                             scope.launch { drawerState.close() }
@@ -394,10 +381,6 @@ class MainActivity : ComponentActivity() {
                             drawerContent = {
                                 androidx.compose.material3.ModalDrawerSheet {
                                     MenuDrawer(
-                                        privateOn = privateStore.enabled,
-                                        onTogglePrivate = {
-                                            privateStore.enabled = !privateStore.enabled
-                                        },
                                         onOpen = { route ->
                                             startUrl = route
                                             scope.launch { browserDrawer.close() }

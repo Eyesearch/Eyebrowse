@@ -12,7 +12,6 @@ import org.eyesearch.eyebrowse.core.util.Constants
 class BrowserViewModel(
     private val tabs: TabsRepository = TabsRepository(),
     private val history: HistoryRepository? = null,
-    private val privateMode: (() -> Boolean)? = null,
     private val searchTemplate: () -> String = { Constants.SEARCH_TEMPLATE },
 ) : ViewModel() {
 
@@ -26,7 +25,8 @@ class BrowserViewModel(
 
     fun onNavigated(url: String, title: String) {
         tabs.rename(tabs.current().id, title, url)
-        if (privateMode?.invoke() != true) {
+        // the tab decides: an incognito tab writes nothing, a normal one writes as usual
+        if (!tabs.current().incognito) {
             history?.record(title, url)
         }
         state = state.copy(

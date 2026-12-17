@@ -28,8 +28,6 @@ import org.eyesearch.eyebrowse.branding.Colours
 @Composable
 fun MenuDrawer(
     onOpen: (String) -> Unit,
-    privateOn: Boolean = false,
-    onTogglePrivate: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier.fillMaxWidth()) {
@@ -51,17 +49,6 @@ fun MenuDrawer(
             }
         }
 
-        item {
-            TextButton(
-                onClick = onTogglePrivate,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-            ) {
-                Text(
-                    text = if (privateOn) "Private mode: on" else "Private mode: off",
-                    color = Colours.Ink,
-                )
-            }
-        }
 
         items(PAGES) { page ->
             TextButton(
