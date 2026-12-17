@@ -1,12 +1,14 @@
 package org.eyesearch.eyebrowse.home.browser.tabs
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,18 +16,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.eyesearch.eyebrowse.branding.Colours
 
-/** The strip at the bottom: back, how many tabs, and a new one. */
+/**
+ * The strip at the bottom of the browser.
+ *
+ * The count button opens the tab list, and the list keeps normal tabs and incognito tabs apart,
+ * because they are not the same thing and closing one must not close the other.
+ */
 @Composable
 fun TabsStrip(
     tabCount: Int,
     onBack: () -> Unit,
     onNewTab: () -> Unit,
     onShowTabs: () -> Unit,
-    titles: List<String> = emptyList(),
+    normalTitles: List<String> = emptyList(),
+    incognitoTitles: List<String> = emptyList(),
+    onCloseNormal: (Int) -> Unit = {},
+    onCloseIncognito: (Int) -> Unit = {},
+    onNewIncognito: () -> Unit = {},
     onBookmark: () -> Unit = {},
     isBookmarked: Boolean = false,
-    onCloseTab: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showing by remember { mutableStateOf(false) }
@@ -35,35 +46,57 @@ fun TabsStrip(
             onDismissRequest = { showing = false },
             title = { Text("Tabs") },
             text = {
-                androidx.compose.foundation.layout.Column {
-                    titles.forEachIndexed { index, title ->
-                        androidx.compose.foundation.layout.Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        ) {
+                Column {
+                    Text(text = "Normal", style = MaterialTheme.typography.titleSmall)
+                    if (normalTitles.isEmpty()) {
+                        Text(text = "No normal tabs.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    normalTitles.forEachIndexed { index, title ->
+                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                             Text(text = title, modifier = Modifier.weight(1f))
-                            TextButton(onClick = {
-                                onCloseTab(index)
-                                showing = false
-                            }) { Text("Close") }
+                            TextButton(onClick = { onCloseNormal(index) }) { Text("Close") }
                         }
                     }
+
+                    Text(
+                        text = "Incognito",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    if (incognitoTitles.isEmpty()) {
+                        Text(text = "No incognito tabs.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    incognitoTitles.forEachIndexed { index, title ->
+                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            Text(text = title, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { onCloseIncognito(index) }) { Text("Close") }
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            onNewIncognito()
+                            showing = false
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    ) { Text("New incognito tab") }
                 }
             },
             confirmButton = { Button(onClick = { showing = false }) { Text("Done") } },
         )
     }
+
     Row(modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Button(onClick = onBack) { Text("Back") }
-        Button(onClick = onBookmark, modifier = Modifier.padding(start = 8.dp)) {
-            Text(if (isBookmarked) "\u2605" else "\u2606")
+        TextButton(onClick = onBack) { Text("Back", color = Colours.Ink) }
+        TextButton(onClick = onBookmark) {
+            Text(if (isBookmarked) "\u2605" else "\u2606", color = Colours.Ink)
         }
-        Button(
+        TextButton(
             onClick = {
                 onShowTabs()
                 showing = true
             },
-            modifier = Modifier.padding(start = 8.dp),
-        ) { Text("$tabCount") }
-        Button(onClick = onNewTab, modifier = Modifier.padding(start = 8.dp)) { Text("+") }
+        ) { Text("$tabCount", color = Colours.Ink) }
+        TextButton(onClick = onNewTab) { Text("+", color = Colours.Ink) }
     }
 }

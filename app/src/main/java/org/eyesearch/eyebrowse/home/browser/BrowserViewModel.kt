@@ -39,8 +39,8 @@ class BrowserViewModel(
     /** The engine chosen in settings answers here, not a constant. */
     fun resolve(input: String): String? = AddressParser.toUrl(input, searchTemplate())
 
-    fun newTab(): Int {
-        tabs.open()
+    fun newTab(incognito: Boolean = false): Int {
+        tabs.open(incognito)
         state = state.copy(tabCount = tabs.all().size, address = Constants.HOME)
         return tabs.all().size
     }
@@ -52,6 +52,15 @@ class BrowserViewModel(
     }
 
     fun tabIds(): List<String> = tabs.all().map { it.id }
+
+    fun normalIds(): List<String> = tabs.normal().map { it.id }
+
+    fun incognitoIds(): List<String> = tabs.incognito().map { it.id }
+
+    fun normalTitles(): List<String> = tabs.normal().map { it.title.ifBlank { it.url.ifBlank { "New tab" } } }
+
+    fun incognitoTitles(): List<String> =
+        tabs.incognito().map { it.title.ifBlank { it.url.ifBlank { "Incognito" } } }
 
     fun tabTitles(): List<String> = tabs.all().map { it.title.ifBlank { it.url.ifBlank { "New tab" } } }
 }

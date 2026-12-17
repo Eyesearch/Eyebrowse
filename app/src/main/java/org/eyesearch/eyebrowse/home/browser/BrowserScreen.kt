@@ -96,6 +96,18 @@ fun BrowserScreen(
                 webView.loadUrl(Constants.HOME)
             },
             onShowTabs = { tabCount = viewModel.state.tabCount },
+            normalTitles = viewModel.normalTitles(),
+            incognitoTitles = viewModel.incognitoTitles(),
+            onCloseNormal = { index ->
+                viewModel.normalIds().getOrNull(index)?.let { tabCount = viewModel.closeTab(it) }
+            },
+            onCloseIncognito = { index ->
+                viewModel.incognitoIds().getOrNull(index)?.let { tabCount = viewModel.closeTab(it) }
+            },
+            onNewIncognito = {
+                tabCount = viewModel.newTab(incognito = true)
+                webView.loadUrl(Constants.HOME)
+            },
             onBookmark = {
                 val url = webView.url.orEmpty()
                 onToggleBookmark(webView.title.orEmpty(), url)
