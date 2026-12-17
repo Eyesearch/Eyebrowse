@@ -16,9 +16,7 @@ object AddressParser {
         }
         return when {
             text.startsWith("http://") || text.startsWith("https://") -> text
-            text.contains('.') && !text.contains(' ') -> "https://$text"
-            // one word with no dot is a site more often than a search: youtube means youtube.com
-            !text.contains(' ') -> "https://${text.lowercase()}.com"
+            !text.contains(' ') && (text.contains('.') || text.contains(':')) -> "https://$text"
             else -> searchTemplate.replace("%s", Uri.encode(text))
         }
     }
