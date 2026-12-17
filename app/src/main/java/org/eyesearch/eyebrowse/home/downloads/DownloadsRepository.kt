@@ -50,4 +50,26 @@ class DownloadsRepository(context: Context) {
             id != -1L
         }.getOrDefault(false)
     }
+
+    /**
+     * A name the phone does not already have.
+     *
+     * DownloadManager refuses a destination that exists, and the person sees nothing happen. Two
+     * files called invoice.pdf is normal, so the second becomes invoice (1).pdf.
+     */
+    private fun uniqueName(wanted: String): String {
+        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        var candidate = wanted
+        var count = 1
+        while (java.io.File(dir, candidate).exists()) {
+            val dot = wanted.lastIndexOf('.')
+            candidate = if (dot > 0) {
+                wanted.substring(0, dot) + " (" + count + ")" + wanted.substring(dot)
+            } else {
+                wanted + " (" + count + ")"
+            }
+            count += 1
+        }
+        return candidate
+    }
 }
