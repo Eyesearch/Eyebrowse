@@ -38,7 +38,7 @@ fun MenuDrawer(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // the profile sits first, with a circle, so it reads as a person and not a page
-                    Spacer30()
+                    ProfileCircle()
                     Text(
                         text = "Profile",
                         color = Colours.Ink,
@@ -51,19 +51,14 @@ fun MenuDrawer(
 
 
         items(PAGES) { page ->
-            TextButton(
-                onClick = { onOpen(page.route) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-            ) {
-                Text(text = page.title, color = Colours.Ink, modifier = Modifier.fillMaxWidth())
-            }
+            ListRow(label = page.title, onClick = { onOpen(page.route) })
         }
     }
 }
 
 /** The circle that stands for the account. */
 @Composable
-private fun Spacer30() {
+private fun ProfileCircle() {
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
             .size(30.dp)
