@@ -56,6 +56,12 @@ class TabsRepository(private val context: Context? = null) {
 
     private fun save() {
         val store = context ?: return
+        // a person who asked for tabs not to be kept must not find them kept
+        val keep = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(store).keepTabs
+        if (!keep) {
+            store.getSharedPreferences("tabs", Context.MODE_PRIVATE).edit().remove("list").apply()
+            return
+        }
         val array = JSONArray()
         tabs.filterNot { it.incognito }.forEach {
             array.put(

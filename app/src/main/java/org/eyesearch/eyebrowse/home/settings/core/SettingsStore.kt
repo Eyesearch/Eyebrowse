@@ -21,6 +21,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean("https_only", true)
         set(value) = prefs.edit().putBoolean("https_only", value).apply()
 
+    /** Keep normal tabs on the phone so they come back after a restart. */
+    var keepTabs: Boolean
+        get() = prefs.getBoolean("keep_tabs", true)
+        set(value) = prefs.edit().putBoolean("keep_tabs", value).apply()
+
     /** Throw history away when the app closes. */
     var deleteOnQuit: Boolean
         get() = prefs.getBoolean("delete_on_quit", false)
