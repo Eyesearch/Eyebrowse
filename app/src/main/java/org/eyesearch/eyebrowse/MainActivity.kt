@@ -305,7 +305,15 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings/delete-on-quit") {
                         DeleteOnQuitScreen()
                     } else if (startUrl == "settings/tracking") {
-                        TrackingProtectionScreen()
+                        val settingsStore = remember { org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext) }
+                        var tracking by remember { mutableStateOf(settingsStore.trackingProtection) }
+                        TrackingProtectionScreen(
+                            on = tracking,
+                            onToggle = { value ->
+                                tracking = value
+                                settingsStore.trackingProtection = value
+                            },
+                        )
                     } else if (startUrl == "settings/sync") {
                         val sync = remember { SyncRepository(applicationContext) }
                         var result by remember { mutableStateOf("") }

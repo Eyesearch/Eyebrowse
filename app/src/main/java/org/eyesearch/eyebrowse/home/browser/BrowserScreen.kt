@@ -40,8 +40,15 @@ fun BrowserScreen(
     val firstUrl = initialUrl?.takeIf { it.isNotBlank() } ?: Constants.HOME
     val context = LocalContext.current
     // read once per screen: the lists change rarely and a file read per request would be waste
-    val blocked = remember {
-        org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository(context).blockedHosts()
+    val settingsStore = remember {
+        org.eyesearch.eyebrowse.home.settings.core.SettingsStore(context)
+    }
+    val blocked = remember(settingsStore.trackingProtection) {
+        if (settingsStore.trackingProtection) {
+            org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository(context).blockedHosts()
+        } else {
+            emptySet()
+        }
     }
     // one page per tab: a tab that cannot keep its page is not a tab
     val pages = remember { mutableMapOf<String, WebView>() }
