@@ -97,6 +97,18 @@ class MainActivity : ComponentActivity() {
         return null
     }
 
+    /**
+     * Delete on quit, honoured where it can be: when this activity is really going away.
+     */
+    override fun onDestroy() {
+        val store = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+        if (isFinishing && store.deleteOnQuit) {
+            org.eyesearch.eyebrowse.home.history.HistoryRepository(applicationContext).clear()
+            org.eyesearch.eyebrowse.home.browser.IncognitoSession.clear(applicationContext)
+        }
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // the splash is the system's own, so it cannot be cut or drawn wrong by us
         installSplashScreen()
@@ -318,7 +330,17 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings/permissions") {
                         SitePermissionsScreen()
                     } else if (startUrl == "settings/delete-on-quit") {
-                        DeleteOnQuitScreen()
+                        val quitStore = remember {
+                            org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+                        }
+                        var deleteOnQuit by remember { mutableStateOf(quitStore.deleteOnQuit) }
+                        DeleteOnQuitScreen(
+                            on = deleteOnQuit,
+                            onToggle = { value ->
+                                deleteOnQuit = value
+                                quitStore.deleteOnQuit = value
+                            },
+                        )
                     } else if (startUrl == "settings/tracking") {
                         val settingsStore = remember { org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext) }
                         var tracking by remember { mutableStateOf(settingsStore.trackingProtection) }
