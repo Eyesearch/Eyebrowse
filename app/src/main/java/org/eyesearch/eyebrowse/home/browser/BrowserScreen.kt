@@ -8,7 +8,10 @@ import android.graphics.Color
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,14 +22,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -76,7 +81,7 @@ private data class OmniboxSuggestion(
     val badge: String,
 )
 
-/** The whole browser: smart omnibox, pull-to-refresh, in-page find bar, live tab previews, and navigation strip. */
+/** The whole browser: smart omnibox, pull-to-refresh, in-page find bar, custom error card, and navigation strip. */
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -85,6 +90,7 @@ fun BrowserScreen(
     settings: PageSettings = PageSettings(),
     downloads: DownloadsRepository? = null,
     initialUrl: String? = null,
+    onGoHome: () -> Unit = {},
     onOpenMenu: () -> Unit = {},
     toolbarAtBottom: Boolean = false,
     focusBar: Boolean = false,
@@ -120,6 +126,7 @@ fun BrowserScreen(
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var isEditingBar by remember { mutableStateOf(focusBar) }
+    var failedUrl by remember { mutableStateOf<String?>(null) }
 
     // In-page Find bar state
     var showFindBar by remember { mutableStateOf(false) }
@@ -255,6 +262,7 @@ fun BrowserScreen(
     fun openUrlInNewTab(targetUrl: String, incognito: Boolean = false) {
         capturePreview(currentId, webView)
         closeFindBar()
+        failedUrl = null
         tabCount = viewModel.newTab(incognito = incognito)
         val newId = viewModel.tabIds().last()
         desktopModes[newId] = false
@@ -267,16 +275,18 @@ fun BrowserScreen(
         isEditingBar = false
     }
 
-    BackHandler(enabled = showCards || showFindBar || isEditingBar || canGoBack || webView.canGoBack()) {
+    BackHandler(enabled = true) {
         when {
             showCards -> showCards = false
             showFindBar -> closeFindBar()
             isEditingBar -> isEditingBar = false
             webView.canGoBack() -> {
+                failedUrl = null
                 webView.goBack()
                 canGoBack = webView.canGoBack()
                 canGoForward = webView.canGoForward()
             }
+            else -> onGoHome()
         }
     }
 
@@ -287,6 +297,7 @@ fun BrowserScreen(
             previews = tabPreviews,
             onSelect = { id ->
                 currentId = id
+                failedUrl = null
                 val targetWeb = pages[id]
                 BrowserCommands.isDesktopSite = desktopModes[id] == true
                 bar = bar.copy(
@@ -304,6 +315,7 @@ fun BrowserScreen(
                 desktopModes.remove(id)
                 tabCount = viewModel.closeTab(id)
                 currentId = viewModel.tabIds().first()
+                failedUrl = null
                 BrowserCommands.isDesktopSite = desktopModes[currentId] == true
                 val activeWeb = pages[currentId]
                 bar = bar.copy(
@@ -344,6 +356,7 @@ fun BrowserScreen(
         BrowserCommands.isDesktopSite = desktopModes[currentId] == true
         BrowserCommands.back = {
             if (webView.canGoBack()) {
+                failedUrl = null
                 webView.goBack()
                 canGoBack = webView.canGoBack()
                 canGoForward = webView.canGoForward()
@@ -354,6 +367,7 @@ fun BrowserScreen(
         }
         BrowserCommands.forward = {
             if (webView.canGoForward()) {
+                failedUrl = null
                 webView.goForward()
                 canGoBack = webView.canGoBack()
                 canGoForward = webView.canGoForward()
@@ -363,6 +377,7 @@ fun BrowserScreen(
             }
         }
         BrowserCommands.refresh = {
+            failedUrl = null
             webView.reload()
             true
         }
@@ -385,6 +400,7 @@ fun BrowserScreen(
         BrowserCommands.desktopSite = { on ->
             desktopModes[currentId] = on
             BrowserCommands.isDesktopSite = on
+            failedUrl = null
             applyDesktopMode(webView, on)
             val currentUrl = webView.url.orEmpty()
             val normalizedUrl = if (on && currentUrl.contains("://m.")) {
@@ -411,6 +427,7 @@ fun BrowserScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
             isEditingBar = false
+            failedUrl = null
             viewModel.resolve(input)?.let { resolved ->
                 val url = if (settingsStore.httpsOnly && resolved.startsWith("http://")) {
                     resolved.replaceFirst("http://", "https://")
@@ -430,10 +447,14 @@ fun BrowserScreen(
                     bar = bar.copy(text = it)
                 },
                 onGo = go,
+                onHome = onGoHome,
                 onOpenMenu = onOpenMenu,
                 focusBar = focusBar,
                 isLoading = isLoading,
-                onRefresh = { webView.reload() },
+                onRefresh = {
+                    failedUrl = null
+                    webView.reload()
+                },
                 onStop = { webView.stopLoading() },
             )
             if (showFindBar) {
@@ -471,7 +492,10 @@ fun BrowserScreen(
 
         PullToRefreshBox(
             isRefreshing = isLoading,
-            onRefresh = { webView.reload() },
+            onRefresh = {
+                failedUrl = null
+                webView.reload()
+            },
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             key(currentId) {
@@ -498,12 +522,29 @@ fun BrowserScreen(
                         triggerDownload(targetUrl)
                     },
                     blockedHosts = { blocked },
+                    onLoadFailed = { badUrl ->
+                        failedUrl = badUrl
+                    },
                     onUrl = { url ->
                         if (!isEditingBar) {
                             bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
                         }
                         canGoBack = webView.canGoBack()
                         canGoForward = webView.canGoForward()
+                    },
+                )
+            }
+
+            failedUrl?.let { badUrl ->
+                PageErrorOverlay(
+                    url = badUrl,
+                    onRetry = {
+                        failedUrl = null
+                        webView.reload()
+                    },
+                    onGoHome = {
+                        failedUrl = null
+                        onGoHome()
                     },
                 )
             }
@@ -548,10 +589,14 @@ fun BrowserScreen(
                     bar = bar.copy(text = it)
                 },
                 onGo = go,
+                onHome = onGoHome,
                 onOpenMenu = onOpenMenu,
                 focusBar = focusBar,
                 isLoading = isLoading,
-                onRefresh = { webView.reload() },
+                onRefresh = {
+                    failedUrl = null
+                    webView.reload()
+                },
                 onStop = { webView.stopLoading() },
             )
         }
@@ -562,6 +607,7 @@ fun BrowserScreen(
             canGoForward = canGoForward,
             onBack = {
                 if (webView.canGoBack()) {
+                    failedUrl = null
                     webView.goBack()
                     canGoBack = webView.canGoBack()
                     canGoForward = webView.canGoForward()
@@ -569,6 +615,7 @@ fun BrowserScreen(
             },
             onForward = {
                 if (webView.canGoForward()) {
+                    failedUrl = null
                     webView.goForward()
                     canGoBack = webView.canGoBack()
                     canGoForward = webView.canGoForward()
@@ -588,6 +635,62 @@ fun BrowserScreen(
             },
             isBookmarked = isBookmarked(webView.url.orEmpty()),
         )
+    }
+}
+
+@Composable
+private fun PageErrorOverlay(
+    url: String,
+    onRetry: () -> Unit,
+    onGoHome: () -> Unit,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(24.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "Page could not be reached",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = url,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "Check your internet connection or verify the web address and try again.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(top = 6.dp),
+                ) {
+                    Button(onClick = onRetry) {
+                        Text("Try again", color = Colours.GreenInk)
+                    }
+                    TextButton(onClick = onGoHome) {
+                        Text("Home", color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -715,12 +818,13 @@ private fun SuggestionsDropdown(
     }
 }
 
-/** The smart omnibox with the menu button on its right, in one row. */
+/** The smart omnibox with a Home button on the left and Menu button on the right, in one clean row. */
 @Composable
 private fun BrowserToolbar(
     bar: AddressBarState,
     onTextChange: (String) -> Unit,
     onGo: (String) -> Unit,
+    onHome: () -> Unit,
     onOpenMenu: () -> Unit,
     focusBar: Boolean = false,
     isLoading: Boolean = false,
@@ -731,6 +835,9 @@ private fun BrowserToolbar(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconButton(onClick = onHome) {
+            Text("\u2302", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
+        }
         AddressBar(
             state = bar,
             onTextChange = onTextChange,

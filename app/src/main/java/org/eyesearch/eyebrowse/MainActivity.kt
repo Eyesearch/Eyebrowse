@@ -29,7 +29,6 @@ import org.eyesearch.eyebrowse.home.HomeScreen
 import org.eyesearch.eyebrowse.home.menu.MenuDrawer
 import org.eyesearch.eyebrowse.home.menu.PageFrame
 import kotlinx.coroutines.launch
-import org.eyesearch.eyebrowse.home.PinnedApp
 import org.eyesearch.eyebrowse.home.PinnedAppsRepository
 import org.eyesearch.eyebrowse.home.onboarding.OnboardingFlow
 import org.eyesearch.eyebrowse.home.onboarding.OnboardingStore
@@ -70,16 +69,9 @@ import org.eyesearch.eyebrowse.home.history.HistoryRepository
 /** One activity, one screen, one browser. */
 class MainActivity : ComponentActivity() {
 
-    /**
-     * The account service hands the token back through indobrowse://auth, in the fragment.
-     *
-     * A fragment is used on purpose: a query string is written to history and to logs by things we
-     * do not control, a fragment is not. The token is stored, then the fragment is dropped.
-     */
     private fun consumeAuthLink(intent: android.content.Intent?): String? {
         val uri = intent?.data ?: return null
         if (uri.scheme == "http" || uri.scheme == "https") {
-            // a link from another app: open that page, not the home screen
             intent.data = null
             return uri.toString()
         }
@@ -97,9 +89,6 @@ class MainActivity : ComponentActivity() {
         return null
     }
 
-    /**
-     * Delete on quit, honoured where it can be: when this activity is really going away.
-     */
     override fun onDestroy() {
         val store = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
         if (isFinishing && store.deleteOnQuit) {
@@ -110,14 +99,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // the splash is the system's own, so it cannot be cut or drawn wrong by us
         installSplashScreen()
         super.onCreate(savedInstanceState)
         val incomingUrl = consumeAuthLink(intent)
         Startup.clear(applicationContext)
-        // the lists refresh themselves once a week; nobody has to press Update
         org.eyesearch.eyebrowse.home.menu.externals.ExternalsRefreshWorker.schedule(applicationContext)
-        // If the first screen cannot be drawn, show the reason on the phone instead of closing.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             Startup.record(applicationContext, error)
@@ -151,11 +137,11 @@ class MainActivity : ComponentActivity() {
                 var onboarded by remember { mutableStateOf(onboarding.done) }
                 var engineId by remember { mutableStateOf(engineStore.engineId) }
                 var startUrl by remember { mutableStateOf(incomingUrl) }
+                var lastBrowserUrl by remember { mutableStateOf<String?>(null) }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 val textStore = remember {
                     org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
                 }
-                var bigText by remember { mutableStateOf(textStore.bigText) }
                 var homepageChoice by remember { mutableStateOf(textStore.homepage) }
                 val toolbarPrefs = remember { ToolbarPosition(applicationContext) }
                 var toolbarAtBottom by remember { mutableStateOf(toolbarPrefs.atBottom) }
@@ -163,15 +149,28 @@ class MainActivity : ComponentActivity() {
                 Surface {
                     val model = remember {
                         BrowserViewModel(
-                            tabs = TabsRepository(),
+                            tabs = TabsRepository(applicationContext),
                             history = HistoryRepository(applicationContext),
                             searchTemplate = {
                                 SearchEngines.byId(engineStore.engineId).template
                             },
                         )
                     }
-                    androidx.activity.compose.BackHandler(enabled = startUrl != null) {
-                        startUrl = null
+
+                    val isInternalPage = startUrl != null && (
+                        startUrl!!.startsWith("menu/") ||
+                            startUrl!!.startsWith("settings") ||
+                            startUrl!!.startsWith("browser/") ||
+                            startUrl == "profile"
+                        )
+                    val isBrowserActive = onboarded && startUrl != null && !isInternalPage
+
+                    if (isBrowserActive) {
+                        lastBrowserUrl = startUrl
+                    }
+
+                    androidx.activity.compose.BackHandler(enabled = isInternalPage) {
+                        startUrl = lastBrowserUrl
                     }
 
                     val pageDrawer = androidx.compose.material3.rememberDrawerState(
@@ -192,15 +191,15 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                     ) {
+                    // Only show PageFrame top bar on non-browser subpages so BrowserScreen never gets a duplicate header
                     PageFrame(
-                        showBar = onboarded && startUrl != null,
-                        onBack = { startUrl = null },
+                        showBar = isInternalPage,
+                        onBack = { startUrl = lastBrowserUrl },
                         onMenu = { scope.launch { pageDrawer.open() } },
                     ) {
                     if (!onboarded) {
                         OnboardingFlow(
                             onSetDefault = {
-                                // the phone's own screen; we cannot set it for anybody
                                 runCatching {
                                     startActivity(
                                         android.content.Intent(
@@ -246,27 +245,39 @@ class MainActivity : ComponentActivity() {
                                 marks.all().map { "${it.title}\n${it.url}|${it.folder}" }
                             },
                             onAdd = { title, url, folder -> marks.toggle(title, url, folder); marksVersion += 1 },
-    folders = remember(startUrl, marksVersion) { marks.folders() },
-    onOpen = { url -> startUrl = url },
-    onRenameFolder = { old, new ->
-        marks.renameFolder(old, new)
-        marksVersion += 1
-    },
-    onDeleteFolder = { name ->
-        marks.deleteFolder(name)
-        marksVersion += 1
-    },
+                            folders = remember(startUrl, marksVersion) { marks.folders() },
+                            onOpen = { url -> startUrl = url },
+                            onRenameFolder = { old, new ->
+                                marks.renameFolder(old, new)
+                                marksVersion += 1
+                            },
+                            onDeleteFolder = { name ->
+                                marks.deleteFolder(name)
+                                marksVersion += 1
+                            },
                             onRemove = { url -> if (marks.isBookmarked(url)) marks.toggle("", url); marksVersion += 1 },
-    onEdit = { oldUrl, title, url ->
-        if (marks.isBookmarked(oldUrl)) marks.toggle("", oldUrl)
-        marks.toggle(title, url)
-        marksVersion += 1
-    },
+                            onEdit = { oldUrl, title, url ->
+                                if (marks.isBookmarked(oldUrl)) marks.toggle("", oldUrl)
+                                marks.toggle(title, url)
+                                marksVersion += 1
+                            },
                         )
                     } else if (startUrl == "menu/history") {
-                        MenuHistoryScreen(items = remember(startUrl) { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
+                        MenuHistoryScreen(
+                            items = remember(startUrl) {
+                                HistoryRepo(applicationContext).all().map { "${it.title}\n${it.url}" }
+                            },
+                            onOpen = { url -> startUrl = url },
+                        )
                     } else if (startUrl == "menu/downloads") {
-                        MenuDownloadsScreen(items = remember(startUrl) { org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext).all().map { "${'$'}{it.name}\n${'$'}{it.url}" } })
+                        MenuDownloadsScreen(
+                            items = remember(startUrl) {
+                                org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext)
+                                    .all()
+                                    .map { "${it.name}\n${it.url}" }
+                            },
+                            onOpen = { url -> startUrl = url },
+                        )
                     } else if (startUrl == "menu/externals") {
                         val externals = remember { ExternalsRepository(applicationContext) }
                         var refresh by remember { mutableStateOf(0) }
@@ -322,7 +333,11 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
                     } else if (startUrl == "browser/menu") {
-                        BrowserMenuScreen()
+                        BrowserMenuScreen(
+                            onReturnToPage = {
+                                startUrl = lastBrowserUrl ?: ""
+                            },
+                        )
                     } else if (startUrl == "browser/menu/back") {
                         BackActionScreen()
                     } else if (startUrl == "browser/menu/forward") {
@@ -485,18 +500,10 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == null) {
                         val homeModel = remember { org.eyesearch.eyebrowse.home.HomeViewModel(applicationContext) }
                         remember(startUrl) { homeModel.reload() }
-                        val pinned = remember { PinnedAppsRepository(applicationContext) }
-                        // read again every time home is shown, or a page you just visited is missing
-                        val tiles = remember(startUrl) { pinned.all() }
-                        val recent = remember(startUrl) {
-                            HistoryRepository(applicationContext).all().map { it.title }
-                        }
-                        var showMenu by remember { mutableStateOf(false) }
                         val drawerState = androidx.compose.material3.rememberDrawerState(
                             androidx.compose.material3.DrawerValue.Closed,
                         )
 
-                        // the menu slides in from the left, over the home screen, the way it should
                         androidx.compose.material3.ModalNavigationDrawer(
                             drawerState = drawerState,
                             gesturesEnabled = true,
@@ -515,8 +522,6 @@ class MainActivity : ComponentActivity() {
                                 appName = getString(R.string.app_name),
                                 tiles = homeModel.tiles,
                                 recent = homeModel.recent,
-                                // an empty url means "let me type": the browser opens with the cursor
-                                // in the bar, so the search goes to the engine and nowhere else
                                 onOpen = { url -> startUrl = url.ifBlank { "" } },
                                 onLongPress = { tile ->
                                     homeModel.removeTile(tile.url)
@@ -550,6 +555,10 @@ class MainActivity : ComponentActivity() {
                             downloads = remember { DownloadsRepository(applicationContext) },
                             initialUrl = startUrl,
                             focusBar = startUrl == "",
+                            onGoHome = {
+                                lastBrowserUrl = null
+                                startUrl = null
+                            },
                             onToggleBookmark = { title, url ->
                                 BookmarksRepository(applicationContext).toggle(title, url)
                             },
