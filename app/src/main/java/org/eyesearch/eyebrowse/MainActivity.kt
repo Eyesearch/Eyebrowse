@@ -230,6 +230,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onAdd = { title, url, folder -> marks.toggle(title, url, folder); marksVersion += 1 },
     folders = remember(startUrl, marksVersion) { marks.folders() },
+    onOpen = { url -> startUrl = url },
                             onRemove = { url -> if (marks.isBookmarked(url)) marks.toggle("", url); marksVersion += 1 },
     onEdit = { oldUrl, title, url ->
         if (marks.isBookmarked(oldUrl)) marks.toggle("", oldUrl)

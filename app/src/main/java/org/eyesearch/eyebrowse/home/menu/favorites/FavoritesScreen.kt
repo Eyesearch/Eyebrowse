@@ -33,6 +33,7 @@ fun FavoritesScreen(
     folders: List<String> = emptyList(),
     onRemove: (String) -> Unit = {},
     onEdit: (String, String, String) -> Unit = { _, _, _ -> },
+    onOpen: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var adding by remember { mutableStateOf(false) }
@@ -105,11 +106,13 @@ fun FavoritesScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
-                    Text(
-                        text = entry,
-                        color = Colours.Ink,
+                    // a saved page you cannot open is a note, not a bookmark
+                    TextButton(
+                        onClick = { onOpen(entry.substringAfter('\n').substringBefore('|')) },
                         modifier = Modifier.weight(1f),
-                    )
+                    ) {
+                        Text(text = entry.substringBefore('\n'), color = Colours.Ink)
+                    }
                     TextButton(onClick = {
                         editing = entry.substringBefore('\n') to entry.substringAfter('\n')
                     }) { Text("Edit", color = Colours.Ink) }
