@@ -1,0 +1,53 @@
+package org.eyesearch.eyebrowse.home.menu
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.eyesearch.eyebrowse.branding.Colours
+
+/**
+ * One row of a list, the same height and the same rhythm everywhere.
+ *
+ * Before this, every screen drew its own row with its own padding, which is why the pages looked
+ * like loose text on a sheet. A list should look like a list.
+ */
+@Composable
+fun ListRow(
+    label: String,
+    onClick: (() -> Unit)? = null,
+    detail: String? = null,
+    showDivider: Boolean = true,
+) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = label, color = Colours.Ink)
+                if (detail != null) {
+                    Text(text = detail, color = Colours.InkSoft)
+                }
+            }
+            if (onClick != null) {
+                Text(text = "›", color = Colours.InkSoft)
+            }
+        }
+        if (showDivider) {
+            HorizontalDivider(color = Colours.PaperDim)
+        }
+    }
+}

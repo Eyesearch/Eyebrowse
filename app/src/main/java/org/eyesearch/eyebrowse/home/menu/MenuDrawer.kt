@@ -89,6 +89,5 @@ val PAGES = listOf(
     MenuPage("About", "menu/about"),
     MenuPage("Contact", "menu/contact"),
     MenuPage("Legal", "menu/legal"),
-    MenuPage("Profile", "profile"),
     MenuPage("Settings", "settings"),
 )
