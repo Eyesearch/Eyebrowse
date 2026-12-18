@@ -135,6 +135,20 @@ fun BrowserScreen(
                 true
             }
         }
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.find = { word ->
+            if (word.isBlank()) {
+                false
+            } else {
+                webView.findAllAsync(word)
+                true
+            }
+        }
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.desktopSite = { on ->
+            webView.settings.useWideViewPort = on
+            webView.settings.loadWithOverviewMode = on
+            webView.reload()
+            true
+        }
         onDispose {
             org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.attached = false
         }
