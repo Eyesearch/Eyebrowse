@@ -16,14 +16,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,10 +39,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.core.util.Constants
 import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
@@ -59,7 +71,8 @@ private data class OmniboxSuggestion(
     val badge: String,
 )
 
-/** The whole browser: smart omnibox with live suggestions, loading progress, multi-tab previews, and navigation strip. */
+/** The whole browser: smart omnibox, pull-to-refresh, in-page find bar, live tab previews, and navigation strip. */
+@OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun BrowserScreen(
@@ -93,6 +106,12 @@ fun BrowserScreen(
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var isEditingBar by remember { mutableStateOf(focusBar) }
+
+    // In-page Find bar state
+    var showFindBar by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var findMatchIndex by remember { mutableIntStateOf(0) }
+    var findMatchTotal by remember { mutableIntStateOf(0) }
 
     fun capturePreview(tabId: String, wv: WebView?) {
         val view = wv ?: return
@@ -134,6 +153,12 @@ fun BrowserScreen(
         this.settings.displayZoomControls = false
         this.settings.setSupportMultipleWindows(true)
         this.settings.javaScriptCanOpenWindowsAutomatically = true
+        setFindListener { activeMatchOrdinal, numberOfMatches, isDoneCounting ->
+            if (isDoneCounting) {
+                findMatchTotal = numberOfMatches
+                findMatchIndex = if (numberOfMatches > 0) activeMatchOrdinal + 1 else 0
+            }
+        }
         setDownloadListener { downloadUrl, _, contentDisposition, _, _ ->
             triggerDownload(downloadUrl, contentDisposition)
         }
@@ -198,8 +223,17 @@ fun BrowserScreen(
         }
     }
 
+    fun closeFindBar() {
+        showFindBar = false
+        findQuery = ""
+        findMatchIndex = 0
+        findMatchTotal = 0
+        webView.clearMatches()
+    }
+
     fun openUrlInNewTab(targetUrl: String, incognito: Boolean = false) {
         capturePreview(currentId, webView)
+        closeFindBar()
         tabCount = viewModel.newTab(incognito = incognito)
         val newId = viewModel.tabIds().last()
         pages[newId] = newPage(targetUrl)
@@ -210,15 +244,16 @@ fun BrowserScreen(
         isEditingBar = false
     }
 
-    BackHandler(enabled = showCards || isEditingBar || canGoBack || webView.canGoBack()) {
-        if (showCards) {
-            showCards = false
-        } else if (isEditingBar) {
-            isEditingBar = false
-        } else if (webView.canGoBack()) {
-            webView.goBack()
-            canGoBack = webView.canGoBack()
-            canGoForward = webView.canGoForward()
+    BackHandler(enabled = showCards || showFindBar || isEditingBar || canGoBack || webView.canGoBack()) {
+        when {
+            showCards -> showCards = false
+            showFindBar -> closeFindBar()
+            isEditingBar -> isEditingBar = false
+            webView.canGoBack() -> {
+                webView.goBack()
+                canGoBack = webView.canGoBack()
+                canGoForward = webView.canGoForward()
+            }
         }
     }
 
@@ -313,12 +348,12 @@ fun BrowserScreen(
             }
         }
         BrowserCommands.find = { word ->
-            if (word.isBlank()) {
-                false
-            } else {
+            showFindBar = true
+            findQuery = word
+            if (word.isNotBlank()) {
                 webView.findAllAsync(word)
-                true
             }
+            true
         }
         BrowserCommands.desktopSite = { on ->
             webView.settings.useWideViewPort = on
@@ -361,6 +396,26 @@ fun BrowserScreen(
                 onRefresh = { webView.reload() },
                 onStop = { webView.stopLoading() },
             )
+            if (showFindBar) {
+                FindInPageBar(
+                    query = findQuery,
+                    matchIndex = findMatchIndex,
+                    matchTotal = findMatchTotal,
+                    onQueryChange = { q ->
+                        findQuery = q
+                        if (q.isBlank()) {
+                            findMatchIndex = 0
+                            findMatchTotal = 0
+                            webView.clearMatches()
+                        } else {
+                            webView.findAllAsync(q)
+                        }
+                    },
+                    onPrevious = { webView.findNext(false) },
+                    onNext = { webView.findNext(true) },
+                    onClose = { closeFindBar() },
+                )
+            }
             if (isLoading) {
                 LinearProgressIndicator(
                     progress = { progress / 100f },
@@ -374,43 +429,69 @@ fun BrowserScreen(
             }
         }
 
-        key(currentId) {
-            PageHost(
-                webView = webView,
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                onTitle = { title ->
-                    viewModel.onNavigated(webView.url.orEmpty(), title)
-                    canGoBack = webView.canGoBack()
-                    canGoForward = webView.canGoForward()
-                },
-                onProgress = { pct ->
-                    progress = pct
-                    canGoBack = webView.canGoBack()
-                    canGoForward = webView.canGoForward()
-                    if (pct == 100) {
-                        capturePreview(currentId, webView)
-                    }
-                },
-                onOpenNewTab = { targetUrl ->
-                    openUrlInNewTab(targetUrl)
-                },
-                onDownloadUrl = { targetUrl ->
-                    triggerDownload(targetUrl)
-                },
-                blockedHosts = { blocked },
-                onUrl = { url ->
-                    if (!isEditingBar) {
-                        bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
-                    }
-                    canGoBack = webView.canGoBack()
-                    canGoForward = webView.canGoForward()
-                },
-            )
+        PullToRefreshBox(
+            isRefreshing = isLoading,
+            onRefresh = { webView.reload() },
+            modifier = Modifier.fillMaxWidth().weight(1f),
+        ) {
+            key(currentId) {
+                PageHost(
+                    webView = webView,
+                    modifier = Modifier.fillMaxSize(),
+                    onTitle = { title ->
+                        viewModel.onNavigated(webView.url.orEmpty(), title)
+                        canGoBack = webView.canGoBack()
+                        canGoForward = webView.canGoForward()
+                    },
+                    onProgress = { pct ->
+                        progress = pct
+                        canGoBack = webView.canGoBack()
+                        canGoForward = webView.canGoForward()
+                        if (pct == 100) {
+                            capturePreview(currentId, webView)
+                        }
+                    },
+                    onOpenNewTab = { targetUrl ->
+                        openUrlInNewTab(targetUrl)
+                    },
+                    onDownloadUrl = { targetUrl ->
+                        triggerDownload(targetUrl)
+                    },
+                    blockedHosts = { blocked },
+                    onUrl = { url ->
+                        if (!isEditingBar) {
+                            bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
+                        }
+                        canGoBack = webView.canGoBack()
+                        canGoForward = webView.canGoForward()
+                    },
+                )
+            }
         }
 
         if (toolbarAtBottom) {
             if (suggestions.isNotEmpty()) {
                 SuggestionsDropdown(items = suggestions, onPick = go)
+            }
+            if (showFindBar) {
+                FindInPageBar(
+                    query = findQuery,
+                    matchIndex = findMatchIndex,
+                    matchTotal = findMatchTotal,
+                    onQueryChange = { q ->
+                        findQuery = q
+                        if (q.isBlank()) {
+                            findMatchIndex = 0
+                            findMatchTotal = 0
+                            webView.clearMatches()
+                        } else {
+                            webView.findAllAsync(q)
+                        }
+                    },
+                    onPrevious = { webView.findNext(false) },
+                    onNext = { webView.findNext(true) },
+                    onClose = { closeFindBar() },
+                )
             }
             if (isLoading) {
                 LinearProgressIndicator(
@@ -467,6 +548,78 @@ fun BrowserScreen(
             },
             isBookmarked = isBookmarked(webView.url.orEmpty()),
         )
+    }
+}
+
+@Composable
+private fun FindInPageBar(
+    query: String,
+    matchIndex: Int,
+    matchTotal: Int,
+    onQueryChange: (String) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        runCatching { focus.requestFocus() }
+    }
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(start = 14.dp, end = 4.dp),
+        ) {
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 15.sp,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onNext() }),
+                decorationBox = { innerTextField ->
+                    if (query.isEmpty()) {
+                        Text(
+                            text = "Find in page...",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 15.sp,
+                        )
+                    }
+                    innerTextField()
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focus),
+            )
+            if (query.isNotEmpty()) {
+                Text(
+                    text = "$matchIndex/$matchTotal",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+            IconButton(onClick = onPrevious, enabled = matchTotal > 0) {
+                Text("\u2191", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+            IconButton(onClick = onNext, enabled = matchTotal > 0) {
+                Text("\u2193", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+            IconButton(onClick = onClose) {
+                Text("\u00D7", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
 }
 
