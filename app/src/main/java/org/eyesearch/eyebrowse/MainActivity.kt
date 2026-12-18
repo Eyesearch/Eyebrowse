@@ -326,7 +326,17 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings/accessibility") {
                         AccessibilityScreen()
                     } else if (startUrl == "settings/https-only") {
-                        HttpsOnlyScreen()
+                        val httpsStore = remember {
+                            org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+                        }
+                        var httpsOnly by remember { mutableStateOf(httpsStore.httpsOnly) }
+                        HttpsOnlyScreen(
+                            on = httpsOnly,
+                            onToggle = { value ->
+                                httpsOnly = value
+                                httpsStore.httpsOnly = value
+                            },
+                        )
                     } else if (startUrl == "settings/permissions") {
                         SitePermissionsScreen()
                     } else if (startUrl == "settings/delete-on-quit") {

@@ -163,7 +163,13 @@ fun BrowserScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
-            viewModel.resolve(input)?.let { url ->
+            viewModel.resolve(input)?.let { resolved ->
+                // HTTPS only: an http address is asked for over https instead
+                val url = if (settingsStore.httpsOnly && resolved.startsWith("http://")) {
+                    resolved.replaceFirst("http://", "https://")
+                } else {
+                    resolved
+                }
                 webView.loadUrl(url)
                 bar = bar.copy(text = url)
             }
