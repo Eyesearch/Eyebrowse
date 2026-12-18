@@ -74,6 +74,55 @@ fun BrowserScreen(
         mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
     }
     var tabCount by remember { mutableStateOf(1) }
+    var showCards by remember { mutableStateOf(false) }
+
+    if (showCards) {
+        org.eyesearch.eyebrowse.home.browser.tabs.TabCardsScreen(
+            normal = viewModel.normalTitles(),
+            incognito = viewModel.incognitoTitles(),
+            onSelectNormal = { index ->
+                viewModel.normalIds().getOrNull(index)?.let { id ->
+                    currentId = id
+                    bar = bar.copy(text = pages[id]?.url.orEmpty().let { if (it == "about:blank") "" else it })
+                }
+                showCards = false
+            },
+            onSelectIncognito = { index ->
+                viewModel.incognitoIds().getOrNull(index)?.let { id ->
+                    currentId = id
+                    bar = bar.copy(text = pages[id]?.url.orEmpty().let { if (it == "about:blank") "" else it })
+                }
+                showCards = false
+            },
+            onCloseNormal = { index ->
+                viewModel.normalIds().getOrNull(index)?.let { id ->
+                    pages.remove(id)?.destroy()
+                    tabCount = viewModel.closeTab(id)
+                    currentId = viewModel.tabIds().first()
+                }
+            },
+            onCloseIncognito = { index ->
+                viewModel.incognitoIds().getOrNull(index)?.let { id ->
+                    pages.remove(id)?.destroy()
+                    tabCount = viewModel.closeTab(id)
+                    currentId = viewModel.tabIds().first()
+                    if (viewModel.incognitoIds().isEmpty()) IncognitoSession.clear(context)
+                }
+            },
+            onNewNormal = {
+                tabCount = viewModel.newTab()
+                currentId = viewModel.tabIds().last()
+                showCards = false
+            },
+            onNewIncognito = {
+                tabCount = viewModel.newTab(incognito = true)
+                currentId = viewModel.tabIds().last()
+                showCards = false
+            },
+            onDone = { showCards = false },
+        )
+        return
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
@@ -105,7 +154,7 @@ fun BrowserScreen(
                 currentId = viewModel.tabIds().last()
                 bar = bar.copy(text = "")
             },
-            onShowTabs = { tabCount = viewModel.state.tabCount },
+            onShowTabs = { showCards = true },
             normalTitles = viewModel.normalTitles(),
             incognitoTitles = viewModel.incognitoTitles(),
             onSelectNormal = { index ->
