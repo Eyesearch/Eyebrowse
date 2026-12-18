@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.eyesearch.eyebrowse.branding.Colours
+import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.core.util.Constants
 import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
 import org.eyesearch.eyebrowse.home.browser.addressbar.AddressBar
@@ -63,6 +64,7 @@ import org.eyesearch.eyebrowse.home.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.home.history.HistoryRepository
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
 import org.eyesearch.eyebrowse.home.settings.core.SettingsStore
+import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineStore
 
 private const val DESKTOP_USER_AGENT =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -89,11 +91,19 @@ fun BrowserScreen(
     onToggleBookmark: (String, String) -> Boolean = { _, _ -> false },
     isBookmarked: (String) -> Boolean = { false },
 ) {
-    val firstUrl = initialUrl?.takeIf { it.isNotBlank() } ?: Constants.HOME
     val context = LocalContext.current
     val settingsStore = remember { SettingsStore(context) }
+    val engineStore = remember { SearchEngineStore(context) }
     val historyRepo = remember { HistoryRepository(context) }
     val bookmarksRepo = remember { BookmarksRepository(context) }
+
+    fun defaultNewTabUrl(): String = if (settingsStore.homepage == "engine") {
+        SearchEngines.byId(engineStore.engineId).homeUrl
+    } else {
+        Constants.HOME
+    }
+
+    val firstUrl = initialUrl?.takeIf { it.isNotBlank() } ?: defaultNewTabUrl()
     val blocked = remember(settingsStore.trackingProtection) {
         if (settingsStore.trackingProtection) {
             ExternalsRepository(context).blockedHosts()
@@ -306,11 +316,11 @@ fun BrowserScreen(
                 if (viewModel.incognitoIds().isEmpty()) IncognitoSession.clear(context)
             },
             onNewNormal = {
-                openUrlInNewTab(Constants.HOME, incognito = false)
+                openUrlInNewTab(defaultNewTabUrl(), incognito = false)
                 showCards = false
             },
             onNewIncognito = {
-                openUrlInNewTab(Constants.HOME, incognito = true)
+                openUrlInNewTab(defaultNewTabUrl(), incognito = true)
                 showCards = false
             },
             onDone = { showCards = false },
@@ -377,7 +387,6 @@ fun BrowserScreen(
             BrowserCommands.isDesktopSite = on
             applyDesktopMode(webView, on)
             val currentUrl = webView.url.orEmpty()
-            // Convert common mobile subdomains (m. / mobile.) to desktop host when enabling desktop mode
             val normalizedUrl = if (on && currentUrl.contains("://m.")) {
                 currentUrl.replaceFirst("://m.", "://www.")
             } else if (on && currentUrl.contains("://mobile.")) {
@@ -567,7 +576,7 @@ fun BrowserScreen(
             },
             onShare = { shareCurrentPage() },
             onNewTab = {
-                openUrlInNewTab(Constants.HOME, incognito = false)
+                openUrlInNewTab(defaultNewTabUrl(), incognito = false)
             },
             onShowTabs = {
                 capturePreview(currentId, webView)

@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
                     org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
                 }
                 var bigText by remember { mutableStateOf(textStore.bigText) }
+                var homepageChoice by remember { mutableStateOf(textStore.homepage) }
                 val toolbarPrefs = remember { ToolbarPosition(applicationContext) }
                 var toolbarAtBottom by remember { mutableStateOf(toolbarPrefs.atBottom) }
 
@@ -304,8 +305,11 @@ class MainActivity : ComponentActivity() {
                         LegalScreen()
                     } else if (startUrl == "settings/homepage") {
                         HomepageScreen(
-                            selected = "engine",
-                            onSelect = { },
+                            selected = homepageChoice,
+                            onSelect = { chosen ->
+                                homepageChoice = chosen
+                                textStore.homepage = chosen
+                            },
                         )
                     } else if (startUrl == "settings/theme") {
                         ThemeScreen(
@@ -564,4 +568,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-

@@ -35,4 +35,9 @@ class SettingsStore(context: Context) {
     var deleteOnQuit: Boolean
         get() = prefs.getBoolean("delete_on_quit", false)
         set(value) = prefs.edit().putBoolean("delete_on_quit", value).apply()
+
+    /** What a new tab opens ("blank" or "engine"). */
+    var homepage: String
+        get() = prefs.getString("homepage", "blank") ?: "blank"
+        set(value) = prefs.edit().putString("homepage", value).apply()
 }
