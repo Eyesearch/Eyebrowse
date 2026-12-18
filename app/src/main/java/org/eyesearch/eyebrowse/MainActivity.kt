@@ -348,7 +348,12 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == "settings/permissions") {
-                        SitePermissionsScreen()
+                        SitePermissionsScreen(
+                            onClear = {
+                                org.eyesearch.eyebrowse.home.browser.IncognitoSession
+                                    .clear(applicationContext)
+                            },
+                        )
                     } else if (startUrl == "settings/delete-on-quit") {
                         val quitStore = remember {
                             org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
