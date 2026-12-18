@@ -21,6 +21,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean("https_only", true)
         set(value) = prefs.edit().putBoolean("https_only", value).apply()
 
+    /** Larger text in the app's own buttons and menus. */
+    var bigText: Boolean
+        get() = prefs.getBoolean("big_text", false)
+        set(value) = prefs.edit().putBoolean("big_text", value).apply()
+
     /** Keep normal tabs on the phone so they come back after a restart. */
     var keepTabs: Boolean
         get() = prefs.getBoolean("keep_tabs", true)
