@@ -34,11 +34,25 @@ fun FavoritesScreen(
     onRemove: (String) -> Unit = {},
     onEdit: (String, String, String) -> Unit = { _, _, _ -> },
     onOpen: (String) -> Unit = {},
+    onRenameFolder: (String, String) -> Unit = { _, _ -> },
+    onDeleteFolder: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Pair<String, String>?>(null) }
     var query by remember { mutableStateOf("") }
+    var renaming by remember { mutableStateOf<String?>(null) }
+
+    renaming?.let { folder ->
+        RenameFolderDialog(
+            current = folder,
+            onDismiss = { renaming = null },
+            onRename = { newName ->
+                onRenameFolder(folder, newName)
+                renaming = null
+            },
+        )
+    }
 
     if (adding) {
         AddBookmarkDialog(
@@ -88,6 +102,25 @@ fun FavoritesScreen(
                 modifier = Modifier.padding(16.dp),
             )
         }
+        folders.forEach { folder ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = folder,
+                    color = Colours.Ink,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { renaming = folder }) {
+                    Text("Rename", color = Colours.Ink)
+                }
+                TextButton(onClick = { onDeleteFolder(folder) }) {
+                    Text("Delete", color = Colours.Ink)
+                }
+            }
+        }
+
         LazyColumn {
             val shown = items.filter { it.contains(query, ignoreCase = true) }
             val groups = shown.groupBy { entry ->
@@ -166,6 +199,34 @@ private fun AddBookmarkDialog(
         confirmButton = {
             Button(onClick = { if (url.isNotBlank()) onAdd(title, url, folder) }) {
                 Text("Save", color = Colours.Ink)
+            }
+        },
+        dismissButton = { Button(onClick = onDismiss) { Text("Cancel", color = Colours.Ink) } },
+    )
+}
+
+/** Renaming a folder moves every page in it, so the name is the only thing typed. */
+@Composable
+private fun RenameFolderDialog(
+    current: String,
+    onDismiss: () -> Unit,
+    onRename: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Rename folder") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Name") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            Button(onClick = { if (name.isNotBlank()) onRename(name) }) {
+                Text("Rename", color = Colours.Ink)
             }
         },
         dismissButton = { Button(onClick = onDismiss) { Text("Cancel", color = Colours.Ink) } },
