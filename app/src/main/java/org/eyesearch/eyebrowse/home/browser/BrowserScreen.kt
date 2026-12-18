@@ -78,36 +78,20 @@ fun BrowserScreen(
 
     if (showCards) {
         org.eyesearch.eyebrowse.home.browser.tabs.TabCardsScreen(
-            normal = viewModel.normalTitles(),
-            incognito = viewModel.incognitoTitles(),
-            onSelectNormal = { index ->
-                viewModel.normalIds().getOrNull(index)?.let { id ->
-                    currentId = id
-                    bar = bar.copy(text = pages[id]?.url.orEmpty().let { if (it == "about:blank") "" else it })
-                }
+            normal = viewModel.normalItems().map { it.id to it.title },
+            incognito = viewModel.incognitoItems().map { it.id to it.title },
+            onSelect = { id ->
+                currentId = id
+                bar = bar.copy(
+                    text = pages[id]?.url.orEmpty().let { if (it == "about:blank") "" else it },
+                )
                 showCards = false
             },
-            onSelectIncognito = { index ->
-                viewModel.incognitoIds().getOrNull(index)?.let { id ->
-                    currentId = id
-                    bar = bar.copy(text = pages[id]?.url.orEmpty().let { if (it == "about:blank") "" else it })
-                }
-                showCards = false
-            },
-            onCloseNormal = { index ->
-                viewModel.normalIds().getOrNull(index)?.let { id ->
-                    pages.remove(id)?.destroy()
-                    tabCount = viewModel.closeTab(id)
-                    currentId = viewModel.tabIds().first()
-                }
-            },
-            onCloseIncognito = { index ->
-                viewModel.incognitoIds().getOrNull(index)?.let { id ->
-                    pages.remove(id)?.destroy()
-                    tabCount = viewModel.closeTab(id)
-                    currentId = viewModel.tabIds().first()
-                    if (viewModel.incognitoIds().isEmpty()) IncognitoSession.clear(context)
-                }
+            onClose = { id ->
+                pages.remove(id)?.destroy()
+                tabCount = viewModel.closeTab(id)
+                currentId = viewModel.tabIds().first()
+                if (viewModel.incognitoIds().isEmpty()) IncognitoSession.clear(context)
             },
             onNewNormal = {
                 tabCount = viewModel.newTab()

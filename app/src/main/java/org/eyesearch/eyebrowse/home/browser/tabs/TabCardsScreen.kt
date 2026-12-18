@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -38,12 +39,10 @@ import org.eyesearch.eyebrowse.branding.Colours
  */
 @Composable
 fun TabCardsScreen(
-    normal: List<String>,
-    incognito: List<String>,
-    onSelectNormal: (Int) -> Unit,
-    onSelectIncognito: (Int) -> Unit,
-    onCloseNormal: (Int) -> Unit,
-    onCloseIncognito: (Int) -> Unit,
+    normal: List<Pair<String, String>>,
+    incognito: List<Pair<String, String>>,
+    onSelect: (String) -> Unit,
+    onClose: (String) -> Unit,
     onNewNormal: () -> Unit,
     onNewIncognito: () -> Unit,
     onDone: () -> Unit,
@@ -71,17 +70,19 @@ fun TabCardsScreen(
 
         Group(
             title = "Normal",
-            titles = normal.filter { it.contains(query, ignoreCase = true) },
+            titles = normal.filter { it.second.contains(query, ignoreCase = true) },
             grid = grid,
-            onSelect = onSelectNormal,
-            onClose = onCloseNormal,
+            incognito = false,
+            onSelect = onSelect,
+            onClose = onClose,
         )
         Group(
             title = "Incognito",
-            titles = incognito.filter { it.contains(query, ignoreCase = true) },
+            titles = incognito.filter { it.second.contains(query, ignoreCase = true) },
             grid = grid,
-            onSelect = onSelectIncognito,
-            onClose = onCloseIncognito,
+            incognito = true,
+            onSelect = onSelect,
+            onClose = onClose,
             onNew = onNewIncognito,
         )
     }
@@ -90,10 +91,11 @@ fun TabCardsScreen(
 @Composable
 private fun Group(
     title: String,
-    titles: List<String>,
+    titles: List<Pair<String, String>>,
     grid: Boolean = true,
-    onSelect: (Int) -> Unit,
-    onClose: (Int) -> Unit,
+    incognito: Boolean = false,
+    onSelect: (String) -> Unit,
+    onClose: (String) -> Unit,
     onNew: (() -> Unit)? = null,
 ) {
     Text(
@@ -111,27 +113,29 @@ private fun Group(
     }
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (grid) 2 else 1),
-        modifier = Modifier.fillMaxWidth().height(if (titles.isEmpty()) 0.dp else 140.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 260.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        itemsIndexed(titles) { index, name ->
+        itemsIndexed(titles) { _, item ->
             Box(
                 modifier = Modifier
                     .height(130.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (title == "Incognito") Colours.RustSoft else Colours.PaperDim)
-                    .clickable { onSelect(index) },
+                    .background(if (incognito) Colours.RustSoft else Colours.PaperDim)
+                    .clickable { onSelect(item.first) },
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    TabThumbnail(title = name, incognito = title == "Incognito")
+                    TabThumbnail(title = item.second, incognito = incognito)
                     Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
                         Text(
-                            text = name,
+                            text = item.second,
                             color = Colours.Ink,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { onClose(index) }) { Text("x", color = Colours.Ink) }
+                        TextButton(onClick = { onClose(item.first) }) { Text("x", color = Colours.Ink) }
                     }
                 }
             }

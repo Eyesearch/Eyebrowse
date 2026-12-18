@@ -51,6 +51,16 @@ class BrowserViewModel(
         return tabs.all().size
     }
 
+    data class TabItem(val id: String, val title: String)
+
+    fun normalItems(): List<TabItem> = tabs.normal().map {
+        TabItem(it.id, it.title.ifBlank { it.url.ifBlank { "New tab" } })
+    }
+
+    fun incognitoItems(): List<TabItem> = tabs.incognito().map {
+        TabItem(it.id, it.title.ifBlank { it.url.ifBlank { "Incognito" } })
+    }
+
     fun tabIds(): List<String> = tabs.all().map { it.id }
 
     fun normalIds(): List<String> = tabs.normal().map { it.id }
