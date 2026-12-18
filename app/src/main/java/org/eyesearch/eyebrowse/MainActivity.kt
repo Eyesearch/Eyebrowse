@@ -42,6 +42,13 @@ import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
 import org.eyesearch.eyebrowse.home.settings.notifications.NotificationsScreen
 import org.eyesearch.eyebrowse.home.settings.sync.SyncRepository
 import org.eyesearch.eyebrowse.home.settings.sync.SyncScreen
+import org.eyesearch.eyebrowse.home.settings.tabs.TabsScreen
+import org.eyesearch.eyebrowse.home.settings.language.LanguageScreen
+import org.eyesearch.eyebrowse.home.settings.accessibility.AccessibilityScreen
+import org.eyesearch.eyebrowse.home.settings.httpsonly.HttpsOnlyScreen
+import org.eyesearch.eyebrowse.home.settings.permissions.SitePermissionsScreen
+import org.eyesearch.eyebrowse.home.settings.deleteonquit.DeleteOnQuitScreen
+import org.eyesearch.eyebrowse.home.settings.tracking.TrackingProtectionScreen
 import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarPosition
 import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarScreen
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
@@ -264,6 +271,20 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "settings/tabs") {
+                        TabsScreen()
+                    } else if (startUrl == "settings/language") {
+                        LanguageScreen()
+                    } else if (startUrl == "settings/accessibility") {
+                        AccessibilityScreen()
+                    } else if (startUrl == "settings/https-only") {
+                        HttpsOnlyScreen()
+                    } else if (startUrl == "settings/permissions") {
+                        SitePermissionsScreen()
+                    } else if (startUrl == "settings/delete-on-quit") {
+                        DeleteOnQuitScreen()
+                    } else if (startUrl == "settings/tracking") {
+                        TrackingProtectionScreen()
                     } else if (startUrl == "settings/sync") {
                         val sync = remember { SyncRepository(applicationContext) }
                         var result by remember { mutableStateOf("") }
