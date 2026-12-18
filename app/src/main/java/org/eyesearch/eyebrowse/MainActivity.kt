@@ -226,7 +226,7 @@ class MainActivity : ComponentActivity() {
                         var marksVersion by remember { mutableStateOf(0) }
                         FavoritesScreen(
                             items = remember(startUrl, marksVersion) {
-                                marks.all().map { "${it.title}\n${it.url}" }
+                                marks.all().map { "${it.title}\n${it.url}|${it.folder}" }
                             },
                             onAdd = { title, url, folder -> marks.toggle(title, url, folder); marksVersion += 1 },
     folders = remember(startUrl, marksVersion) { marks.folders() },
