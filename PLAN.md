@@ -121,6 +121,18 @@ Inside the app, beside the name: ic_mark, transparent, no tile.
 Private mode: no separate icon. Private is a flag that stops history being written, not a second app,
 so it must not wear a second icon.
 
+
+## Where the branch stands, 19 December
+
+Working: search with main's rule, tabs with their own pages, incognito as a mode, the six Page
+actions, Externals download with weekly refresh, tracking protection, https only, delete on quit,
+site permissions clearing, tabs kept or not, notifications, bookmarks with folders and search,
+home tiles with their logos, theme, search engine, toolbar top or bottom, default browser page,
+sync by button for bookmarks and history.
+
+Open: the sync endpoints from the server, a phone test of 74384a39, and the larger text switch
+which is stored but not yet applied to the theme.
+
 ## How this file is kept
 
 Every finished step ticks a box and moves **Next** to the following line. A step that turns out to be
