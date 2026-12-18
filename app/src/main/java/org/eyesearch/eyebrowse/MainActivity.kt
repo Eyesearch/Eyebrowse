@@ -318,7 +318,7 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
                     } else if (startUrl == "browser/menu") {
-                        BrowserMenuScreen(onOpen = { route -> startUrl = route })
+                        BrowserMenuScreen()
                     } else if (startUrl == "browser/menu/back") {
                         BackActionScreen()
                     } else if (startUrl == "browser/menu/forward") {
