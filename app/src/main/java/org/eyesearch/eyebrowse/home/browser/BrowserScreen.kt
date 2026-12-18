@@ -108,6 +108,38 @@ fun BrowserScreen(
         return
     }
 
+    // the menu is a separate screen, so the page tells it what it can do while it is on screen
+    androidx.compose.runtime.DisposableEffect(webView) {
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.attached = true
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.back = {
+            if (webView.canGoBack()) { webView.goBack(); true } else false
+        }
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.forward = {
+            if (webView.canGoForward()) { webView.goForward(); true } else false
+        }
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.refresh = {
+            webView.reload(); true
+        }
+        org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.share = {
+            val url = webView.url
+            if (url.isNullOrBlank()) {
+                false
+            } else {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, url)
+                }
+                context.startActivity(
+                    android.content.Intent.createChooser(send, "Share this page"),
+                )
+                true
+            }
+        }
+        onDispose {
+            org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands.attached = false
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
             viewModel.resolve(input)?.let { url ->
