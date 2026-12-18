@@ -46,6 +46,25 @@ class BookmarksStore(context: Context) {
         return saved
     }
 
+    fun renameFolder(old: String, new: String) {
+        val items = all().map { if (it.folder == old) it.copy(folder = new) else it }
+        write(items)
+    }
+
+    fun deleteFolder(name: String) {
+        write(all().filterNot { it.folder == name })
+    }
+
+    private fun write(items: List<Item>) {
+        val array = JSONArray()
+        items.forEach {
+            array.put(
+                JSONObject().put("title", it.title).put("url", it.url).put("folder", it.folder),
+            )
+        }
+        prefs.edit().putString(KEY, array.toString()).apply()
+    }
+
     private companion object {
         const val KEY = "list"
         const val DEFAULT_FOLDER = "Bookmarks"

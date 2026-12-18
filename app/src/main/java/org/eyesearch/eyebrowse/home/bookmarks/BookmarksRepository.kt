@@ -20,6 +20,15 @@ class BookmarksRepository(context: Context) {
     fun toggle(title: String, url: String, folder: String = "Bookmarks"): Boolean =
         store.toggle(title, url, folder)
 
+    /** Rename a folder: every page in it moves with the name. */
+    fun renameFolder(old: String, new: String) {
+        if (old.isBlank() || new.isBlank() || old == new) return
+        store.renameFolder(old, new)
+    }
+
+    /** Delete a folder and the pages in it. */
+    fun deleteFolder(name: String) = store.deleteFolder(name)
+
     /** The folders in use, so a person can pick one instead of typing it again. */
     fun folders(): List<String> = store.all().map { it.folder }.distinct().sorted()
 }
