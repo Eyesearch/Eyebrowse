@@ -346,13 +346,7 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings/language") {
                         LanguageScreen()
                     } else if (startUrl == "settings/accessibility") {
-                        AccessibilityScreen(
-                            bigText = bigText,
-                            onToggle = { value ->
-                                bigText = value
-                                textStore.bigText = value
-                            },
-                        )
+                        AccessibilityScreen()
                     } else if (startUrl == "settings/https-only") {
                         val httpsStore = remember {
                             org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
