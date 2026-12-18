@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.style.TextOverflowIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -128,15 +130,26 @@ private fun Group(
                     .clickable { onSelect(item.first) },
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    TabThumbnail(title = item.second, incognito = incognito)
-                    Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+                    // the title strip sits on top, the way a browser shows a tab
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (incognito) Colours.Sky else Colours.Green)
+                            .padding(start = 10.dp, end = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
                             text = item.second,
                             color = Colours.Ink,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { onClose(item.first) }) { Text("x", color = Colours.Ink) }
+                        TextButton(onClick = { onClose(item.first) }) {
+                            Text("\u00d7", color = Colours.Ink)
+                        }
                     }
+                    TabThumbnail(title = item.second, incognito = incognito)
                 }
             }
         }
