@@ -222,7 +222,15 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == "menu/favorites") {
-                        FavoritesScreen(items = remember(startUrl) { BookmarksRepository(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
+                        val marks = remember { BookmarksRepository(applicationContext) }
+                        var marksVersion by remember { mutableStateOf(0) }
+                        FavoritesScreen(
+                            items = remember(startUrl, marksVersion) {
+                                marks.all().map { "${it.title}\n${it.url}" }
+                            },
+                            onAdd = { title, url -> marks.toggle(title, url); marksVersion += 1 },
+                            onRemove = { url -> if (marks.isBookmarked(url)) marks.toggle("", url); marksVersion += 1 },
+                        )
                     } else if (startUrl == "menu/history") {
                         MenuHistoryScreen(items = remember(startUrl) { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })
                     } else if (startUrl == "menu/downloads") {
