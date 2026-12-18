@@ -3,13 +3,13 @@ package org.eyesearch.eyebrowse.home.settings.tracking
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /** Trackers refused, using the lists downloaded in Externals. */
@@ -24,7 +24,7 @@ fun TrackingProtectionScreen(on: Boolean, onToggle: (Boolean) -> Unit) = AppPage
     ) {
         Text(
             text = if (on) "Protection is on" else "Protection is off",
-            color = Colours.Ink,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         Switch(checked = on, onCheckedChange = onToggle)

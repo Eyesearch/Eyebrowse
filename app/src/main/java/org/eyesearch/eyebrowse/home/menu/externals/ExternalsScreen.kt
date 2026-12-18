@@ -11,14 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /**
  * Externals: lists written by other people that this browser can obey.
- *
- * There is a Download button and not a switch, because a switch that turns on nothing is a lie. Once
- * the list is on the phone, this browser refuses the hosts it names.
  */
 @Composable
 fun ExternalsScreen(
@@ -41,22 +37,22 @@ fun ExternalsScreen(
                     Text(
                         text = item.name,
                         style = MaterialTheme.typography.titleSmall,
-                        color = Colours.Ink,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = "${item.kind} · ${item.home}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Colours.Ink,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = item.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Colours.Ink,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = if (at == 0L) "Not downloaded" else "Downloaded",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Colours.Rust,
+                        color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }

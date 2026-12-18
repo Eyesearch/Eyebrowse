@@ -2,11 +2,11 @@ package org.eyesearch.eyebrowse.home.settings.sync
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /** Bookmarks between this phone and the account. */
@@ -25,7 +25,7 @@ fun SyncScreen(signedIn: Boolean, lastResult: String, onSync: () -> Unit) = AppP
     if (lastResult.isNotBlank()) {
         Text(
             text = lastResult,
-            color = Colours.Ink,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 12.dp),
         )
     }

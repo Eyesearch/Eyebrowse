@@ -2,6 +2,7 @@ package org.eyesearch.eyebrowse.home.settings.permissions
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,14 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /**
  * What sites have been allowed to keep, and the button that takes it back.
- *
- * This browser asks for no camera, no microphone and no location, so the only thing a site can hold
- * is its cookies and its storage. Clearing them is the whole page.
  */
 @Composable
 fun SitePermissionsScreen(onClear: () -> Unit) = AppPageChrome(
@@ -32,11 +29,11 @@ fun SitePermissionsScreen(onClear: () -> Unit) = AppPageChrome(
             cleared = true
         },
         modifier = Modifier.padding(top = 16.dp),
-    ) { Text("Clear cookies and site data", color = Colours.Ink) }
+    ) { Text("Clear cookies and site data") }
     if (cleared) {
         Text(
             text = "Cleared. Sites will ask again.",
-            color = Colours.Ink,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 8.dp),
         )
     }

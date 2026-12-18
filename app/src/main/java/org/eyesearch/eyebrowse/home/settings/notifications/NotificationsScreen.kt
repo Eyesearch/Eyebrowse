@@ -10,14 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /**
  * Notifications, and nothing else.
- *
- * One switch, because there is one thing to decide. Turning it on asks Android for the permission;
- * turning it off stops this app asking again.
  */
 @Composable
 fun NotificationsScreen(allowed: Boolean, onToggle: (Boolean) -> Unit) = AppPageChrome(
@@ -30,7 +26,7 @@ fun NotificationsScreen(allowed: Boolean, onToggle: (Boolean) -> Unit) = AppPage
     ) {
         Text(
             text = if (allowed) "Notifications are on" else "Notifications are off",
-            color = Colours.Ink,
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
