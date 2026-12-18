@@ -88,7 +88,20 @@ fun FavoritesScreen(
             )
         }
         LazyColumn {
-            items(items.filter { it.contains(query, ignoreCase = true) }) { entry ->
+            val shown = items.filter { it.contains(query, ignoreCase = true) }
+            val groups = shown.groupBy { entry ->
+                entry.substringAfter('|', "Bookmarks").substringBefore('\n')
+            }
+            groups.forEach { (folder, entries) ->
+                item {
+                    Text(
+                        text = folder,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = Colours.Ink,
+                        modifier = Modifier.padding(start = 16.dp, top = 12.dp),
+                    )
+                }
+                items(entries) { entry ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
@@ -100,9 +113,10 @@ fun FavoritesScreen(
                     TextButton(onClick = {
                         editing = entry.substringBefore('\n') to entry.substringAfter('\n')
                     }) { Text("Edit", color = Colours.Ink) }
-                    TextButton(onClick = { onRemove(entry.substringAfter('\n')) }) {
+                    TextButton(onClick = { onRemove(entry.substringAfter('\n').substringBefore('|')) }) {
                         Text("Remove", color = Colours.Ink)
                     }
+                }
                 }
             }
         }
