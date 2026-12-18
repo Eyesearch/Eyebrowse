@@ -9,7 +9,7 @@ class BookmarksStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("bookmarks", Context.MODE_PRIVATE)
 
-    data class Item(val title: String, val url: String)
+    data class Item(val title: String, val url: String, val folder: String = DEFAULT_FOLDER)
 
     fun all(): List<Item> {
         val raw = prefs.getString(KEY, null) ?: return emptyList()
@@ -17,28 +17,37 @@ class BookmarksStore(context: Context) {
             val array = JSONArray(raw)
             (0 until array.length()).map {
                 val item = array.getJSONObject(it)
-                Item(item.optString("title"), item.optString("url"))
+                Item(
+                    item.optString("title"),
+                    item.optString("url"),
+                    item.optString("folder").ifBlank { DEFAULT_FOLDER },
+                )
             }
         }.getOrDefault(emptyList())
     }
 
-    fun toggle(title: String, url: String): Boolean {
+    fun toggle(title: String, url: String, folder: String = DEFAULT_FOLDER): Boolean {
         val items = all().toMutableList()
         val index = items.indexOfFirst { it.url == url }
         val saved = if (index >= 0) {
             items.removeAt(index)
             false
         } else {
-            items.add(0, Item(title.ifBlank { url }, url))
+            items.add(0, Item(title.ifBlank { url }, url, folder.ifBlank { DEFAULT_FOLDER }))
             true
         }
         val array = JSONArray()
-        items.forEach { array.put(JSONObject().put("title", it.title).put("url", it.url)) }
+        items.forEach {
+            array.put(
+                JSONObject().put("title", it.title).put("url", it.url).put("folder", it.folder),
+            )
+        }
         prefs.edit().putString(KEY, array.toString()).apply()
         return saved
     }
 
     private companion object {
         const val KEY = "list"
+        const val DEFAULT_FOLDER = "Bookmarks"
     }
 }

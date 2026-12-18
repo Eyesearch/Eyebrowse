@@ -17,5 +17,9 @@ class BookmarksRepository(context: Context) {
     fun isBookmarked(url: String): Boolean = store.all().any { it.url == url }
 
     /** Returns true when the page is now saved. */
-    fun toggle(title: String, url: String): Boolean = store.toggle(title, url)
+    fun toggle(title: String, url: String, folder: String = "Bookmarks"): Boolean =
+        store.toggle(title, url, folder)
+
+    /** The folders in use, so a person can pick one instead of typing it again. */
+    fun folders(): List<String> = store.all().map { it.folder }.distinct().sorted()
 }

@@ -29,7 +29,8 @@ import org.eyesearch.eyebrowse.branding.Colours
 @Composable
 fun FavoritesScreen(
     items: List<String>,
-    onAdd: (String, String) -> Unit = { _, _ -> },
+    onAdd: (String, String, String) -> Unit = { _, _, _ -> },
+    folders: List<String> = emptyList(),
     onRemove: (String) -> Unit = {},
     onEdit: (String, String, String) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
@@ -41,8 +42,9 @@ fun FavoritesScreen(
     if (adding) {
         AddBookmarkDialog(
             onDismiss = { adding = false },
-            onAdd = { title, url ->
-                onAdd(title, url)
+            folders = folders,
+            onAdd = { title, url, folder ->
+                onAdd(title, url, folder)
                 adding = false
             },
         )
@@ -53,7 +55,8 @@ fun FavoritesScreen(
             startTitle = title,
             startUrl = url,
             onDismiss = { editing = null },
-            onAdd = { newTitle, newUrl ->
+            folders = folders,
+            onAdd = { newTitle, newUrl, _ ->
                 onEdit(url, newTitle, newUrl)
                 editing = null
             },
@@ -110,11 +113,13 @@ fun FavoritesScreen(
 private fun AddBookmarkDialog(
     startTitle: String = "",
     startUrl: String = "",
+    folders: List<String> = emptyList(),
     onDismiss: () -> Unit,
-    onAdd: (String, String) -> Unit,
+    onAdd: (String, String, String) -> Unit,
 ) {
     var title by remember { mutableStateOf(startTitle) }
     var url by remember { mutableStateOf(startUrl) }
+    var folder by remember { mutableStateOf(folders.firstOrNull() ?: "Bookmarks") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -133,10 +138,16 @@ private fun AddBookmarkDialog(
                     label = { Text("Address") },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
+                OutlinedTextField(
+                    value = folder,
+                    onValueChange = { folder = it },
+                    label = { Text("Folder") },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
             }
         },
         confirmButton = {
-            Button(onClick = { if (url.isNotBlank()) onAdd(title, url) }) {
+            Button(onClick = { if (url.isNotBlank()) onAdd(title, url, folder) }) {
                 Text("Save", color = Colours.Ink)
             }
         },
