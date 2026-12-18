@@ -42,6 +42,13 @@ import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
 import org.eyesearch.eyebrowse.home.settings.notifications.NotificationsScreen
 import org.eyesearch.eyebrowse.home.settings.sync.SyncRepository
 import org.eyesearch.eyebrowse.home.settings.sync.SyncScreen
+import org.eyesearch.eyebrowse.home.browser.menu.BackActionScreen
+import org.eyesearch.eyebrowse.home.browser.menu.BrowserMenuScreen
+import org.eyesearch.eyebrowse.home.browser.menu.DesktopSiteActionScreen
+import org.eyesearch.eyebrowse.home.browser.menu.FindInPageActionScreen
+import org.eyesearch.eyebrowse.home.browser.menu.ForwardActionScreen
+import org.eyesearch.eyebrowse.home.browser.menu.RefreshActionScreen
+import org.eyesearch.eyebrowse.home.browser.menu.ShareActionScreen
 import org.eyesearch.eyebrowse.home.settings.tabs.TabsScreen
 import org.eyesearch.eyebrowse.home.settings.language.LanguageScreen
 import org.eyesearch.eyebrowse.home.settings.accessibility.AccessibilityScreen
@@ -271,6 +278,20 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "browser/menu") {
+                        BrowserMenuScreen(onOpen = { route -> startUrl = route })
+                    } else if (startUrl == "browser/menu/back") {
+                        BackActionScreen()
+                    } else if (startUrl == "browser/menu/forward") {
+                        ForwardActionScreen()
+                    } else if (startUrl == "browser/menu/refresh") {
+                        RefreshActionScreen()
+                    } else if (startUrl == "browser/menu/share") {
+                        ShareActionScreen()
+                    } else if (startUrl == "browser/menu/find") {
+                        FindInPageActionScreen()
+                    } else if (startUrl == "browser/menu/desktop") {
+                        DesktopSiteActionScreen()
                     } else if (startUrl == "settings/tabs") {
                         TabsScreen()
                     } else if (startUrl == "settings/language") {
