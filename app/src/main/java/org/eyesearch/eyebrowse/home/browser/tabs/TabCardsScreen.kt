@@ -44,6 +44,9 @@ fun TabCardsScreen(
     onNewIncognito: () -> Unit,
     onDone: () -> Unit,
 ) {
+    var query by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var grid by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+
     Column(modifier = Modifier.fillMaxSize().background(Colours.Paper).padding(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -56,18 +59,23 @@ fun TabCardsScreen(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
+            TabGridSwitch(grid = grid, onToggle = { grid = it })
             TextButton(onClick = onDone) { Text("Done", color = Colours.Ink) }
         }
 
+        TabSearchBox(query = query, onQuery = { query = it })
+
         Group(
             title = "Normal",
-            titles = normal,
+            titles = normal.filter { it.contains(query, ignoreCase = true) },
+            grid = grid,
             onSelect = onSelectNormal,
             onClose = onCloseNormal,
         )
         Group(
             title = "Incognito",
-            titles = incognito,
+            titles = incognito.filter { it.contains(query, ignoreCase = true) },
+            grid = grid,
             onSelect = onSelectIncognito,
             onClose = onCloseIncognito,
             onNew = onNewIncognito,
@@ -79,6 +87,7 @@ fun TabCardsScreen(
 private fun Group(
     title: String,
     titles: List<String>,
+    grid: Boolean = true,
     onSelect: (Int) -> Unit,
     onClose: (Int) -> Unit,
     onNew: (() -> Unit)? = null,
@@ -97,7 +106,7 @@ private fun Group(
         )
     }
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(if (grid) 2 else 1),
         modifier = Modifier.fillMaxWidth().height(if (titles.isEmpty()) 0.dp else 140.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -110,8 +119,9 @@ private fun Group(
                     .background(if (title == "Incognito") Colours.RustSoft else Colours.PaperDim)
                     .clickable { onSelect(index) },
             ) {
-                Column(modifier = Modifier.fillMaxSize().padding(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    TabThumbnail(title = name, incognito = title == "Incognito")
+                    Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
                         Text(
                             text = name,
                             color = Colours.Ink,
