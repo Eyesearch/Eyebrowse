@@ -1,109 +1,126 @@
 package org.eyesearch.eyebrowse.home.browser.tabs
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
+import androidx.compose.ui.unit.sp
 
 /**
- * The strip at the bottom of the browser.
- *
- * The count button opens the tab list, and the list keeps normal tabs and incognito tabs apart,
- * because they are not the same thing and closing one must not close the other.
+ * The bottom browser navigation bar with Back, Forward, Share, Tab Counter badge, and New Tab.
  */
 @Composable
 fun TabsStrip(
     tabCount: Int,
+    canGoBack: Boolean = false,
+    canGoForward: Boolean = false,
     onBack: () -> Unit,
+    onForward: () -> Unit = {},
+    onShare: () -> Unit = {},
     onNewTab: () -> Unit,
     onShowTabs: () -> Unit,
-    normalTitles: List<String> = emptyList(),
-    incognitoTitles: List<String> = emptyList(),
-    onSelectNormal: (Int) -> Unit = {},
-    onCloseNormal: (Int) -> Unit = {},
-    onCloseIncognito: (Int) -> Unit = {},
-    onNewIncognito: () -> Unit = {},
     onBookmark: () -> Unit = {},
     isBookmarked: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    var showing by remember { mutableStateOf(false) }
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.surfaceVariant)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .padding(horizontal = 8.dp),
+        ) {
+            IconButton(
+                onClick = onBack,
+                enabled = canGoBack,
+                modifier = Modifier.alpha(if (canGoBack) 1f else 0.35f),
+            ) {
+                Text(
+                    text = "\u2190",
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
-    if (showing) {
-        AlertDialog(
-            onDismissRequest = { showing = false },
-            title = { Text("Tabs") },
-            text = {
-                Column {
-                    Text(text = "Normal", style = MaterialTheme.typography.titleSmall)
-                    if (normalTitles.isEmpty()) {
-                        Text(text = "No normal tabs.", style = MaterialTheme.typography.bodySmall)
-                    }
-                    normalTitles.forEachIndexed { index, title ->
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                            TextButton(
-                                onClick = {
-                                    onSelectNormal(index)
-                                    showing = false
-                                },
-                                modifier = Modifier.weight(1f),
-                            ) { Text(title) }
-                            TextButton(onClick = { onCloseNormal(index) }) { Text("Close") }
-                        }
-                    }
+            IconButton(
+                onClick = onForward,
+                enabled = canGoForward,
+                modifier = Modifier.alpha(if (canGoForward) 1f else 0.35f),
+            ) {
+                Text(
+                    text = "\u2192",
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
-                    Text(
-                        text = "Incognito",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 12.dp),
+            IconButton(onClick = onBookmark) {
+                Text(
+                    text = if (isBookmarked) "\u2605" else "\u2606",
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            IconButton(onClick = onShare) {
+                Text(
+                    text = "\u2197",
+                    fontSize = 19.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(
+                        width = 1.75.dp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        shape = RoundedCornerShape(6.dp),
                     )
-                    if (incognitoTitles.isEmpty()) {
-                        Text(text = "No incognito tabs.", style = MaterialTheme.typography.bodySmall)
-                    }
-                    incognitoTitles.forEachIndexed { index, title ->
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                            Text(text = title, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { onCloseIncognito(index) }) { Text("Close") }
-                        }
-                    }
+                    .clickable(onClick = onShowTabs),
+            ) {
+                Text(
+                    text = if (tabCount > 99) "99+" else "$tabCount",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
-                    Button(
-                        onClick = {
-                            onNewIncognito()
-                            showing = false
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    ) { Text("New incognito tab") }
-                }
-            },
-            confirmButton = { Button(onClick = { showing = false }) { Text("Done") } },
-        )
-    }
-
-    Row(modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        TextButton(onClick = onBack) { Text("Back", color = Colours.Ink) }
-        TextButton(onClick = onBookmark) {
-            Text(if (isBookmarked) "\u2605" else "\u2606", color = Colours.Ink)
+            IconButton(onClick = onNewTab) {
+                Text(
+                    text = "+",
+                    fontSize = 22.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
-        TextButton(
-            onClick = {
-                onShowTabs()
-                showing = true
-            },
-        ) { Text("$tabCount", color = Colours.Ink) }
-        TextButton(onClick = onNewTab) { Text("+", color = Colours.Ink) }
     }
 }
