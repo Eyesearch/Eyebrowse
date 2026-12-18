@@ -7,18 +7,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.eyesearch.eyebrowse.branding.Colours
 
 /**
  * One row of a list, the same height and the same rhythm everywhere.
  *
- * Before this, every screen drew its own row with its own padding, which is why the pages looked
- * like loose text on a sheet. A list should look like a list.
+ * Uses MaterialTheme colorScheme so light and dark modes both stay legible.
  */
 @Composable
 fun ListRow(
@@ -37,17 +36,17 @@ fun ListRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = label, color = Colours.Ink)
+                Text(text = label, color = MaterialTheme.colorScheme.onSurface)
                 if (detail != null) {
-                    Text(text = detail, color = Colours.InkSoft)
+                    Text(text = detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (onClick != null) {
-                Text(text = "›", color = Colours.InkSoft)
+                Text(text = "\u203a", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (showDivider) {
-            HorizontalDivider(color = Colours.PaperDim)
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
         }
     }
 }

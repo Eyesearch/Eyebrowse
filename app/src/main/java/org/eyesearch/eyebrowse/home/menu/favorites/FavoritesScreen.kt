@@ -22,9 +22,7 @@ import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.branding.Colours
 
 /**
- * The pages you saved, and the two things main lets you do here: add one by hand, and remove one.
- *
- * The star in the browser saves the page you are reading; this is for the page you are not.
+ * The pages you saved: add, search, open, edit cleanly without folder tags leaking, or remove.
  */
 @Composable
 fun FavoritesScreen(
@@ -82,23 +80,23 @@ fun FavoritesScreen(
         Text(
             text = "Favorites",
             style = MaterialTheme.typography.headlineSmall,
-            color = Colours.Ink,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(16.dp),
         )
         Button(onClick = { adding = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text("Add bookmark", color = Colours.Ink)
+            Text("Add bookmark", color = Colours.GreenInk)
         }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             singleLine = true,
-            placeholder = { Text("Search bookmarks", color = Colours.Ink) },
+            placeholder = { Text("Search bookmarks") },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
         if (items.isEmpty()) {
             Text(
                 text = "Nothing saved yet. Tap the star while a page is open, or add one here.",
-                color = Colours.Ink,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
             )
         }
@@ -109,14 +107,14 @@ fun FavoritesScreen(
             ) {
                 Text(
                     text = folder,
-                    color = Colours.Ink,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = { renaming = folder }) {
-                    Text("Rename", color = Colours.Ink)
+                    Text("Rename", color = MaterialTheme.colorScheme.onSurface)
                 }
                 TextButton(onClick = { onDeleteFolder(folder) }) {
-                    Text("Delete", color = Colours.Ink)
+                    Text("Delete", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -131,28 +129,33 @@ fun FavoritesScreen(
                     Text(
                         text = folder,
                         style = MaterialTheme.typography.titleSmall,
-                        color = Colours.Ink,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, top = 12.dp),
                     )
                 }
                 items(entries) { entry ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-                ) {
-                    // a saved page you cannot open is a note, not a bookmark
-                    TextButton(
-                        onClick = { onOpen(entry.substringAfter('\n').substringBefore('|')) },
-                        modifier = Modifier.weight(1f),
+                    val entryTitle = entry.substringBefore('\n')
+                    val cleanUrl = entry.substringAfter('\n').substringBefore('|')
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     ) {
-                        Text(text = entry.substringBefore('\n'), color = Colours.Ink)
+                        TextButton(
+                            onClick = { onOpen(cleanUrl) },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = entryTitle.ifBlank { cleanUrl },
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        TextButton(onClick = {
+                            editing = entryTitle to cleanUrl
+                        }) { Text("Edit", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        TextButton(onClick = { onRemove(cleanUrl) }) {
+                            Text("Remove", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
-                    TextButton(onClick = {
-                        editing = entry.substringBefore('\n') to entry.substringAfter('\n')
-                    }) { Text("Edit", color = Colours.Ink) }
-                    TextButton(onClick = { onRemove(entry.substringAfter('\n').substringBefore('|')) }) {
-                        Text("Remove", color = Colours.Ink)
-                    }
-                }
                 }
             }
         }
@@ -198,10 +201,10 @@ private fun AddBookmarkDialog(
         },
         confirmButton = {
             Button(onClick = { if (url.isNotBlank()) onAdd(title, url, folder) }) {
-                Text("Save", color = Colours.Ink)
+                Text("Save", color = Colours.GreenInk)
             }
         },
-        dismissButton = { Button(onClick = onDismiss) { Text("Cancel", color = Colours.Ink) } },
+        dismissButton = { Button(onClick = onDismiss) { Text("Cancel", color = Colours.GreenInk) } },
     )
 }
 
@@ -226,9 +229,9 @@ private fun RenameFolderDialog(
         },
         confirmButton = {
             Button(onClick = { if (name.isNotBlank()) onRename(name) }) {
-                Text("Rename", color = Colours.Ink)
+                Text("Rename", color = Colours.GreenInk)
             }
         },
-        dismissButton = { Button(onClick = onDismiss) { Text("Cancel", color = Colours.Ink) } },
+        dismissButton = { Button(onClick = onDismiss) { Text("Cancel", color = Colours.GreenInk) } },
     )
 }
