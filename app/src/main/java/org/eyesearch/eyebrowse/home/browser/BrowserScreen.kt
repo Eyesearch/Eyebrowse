@@ -64,6 +64,9 @@ import org.eyesearch.eyebrowse.home.history.HistoryRepository
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
 import org.eyesearch.eyebrowse.home.settings.core.SettingsStore
 
+private const val DESKTOP_USER_AGENT =
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
 private data class OmniboxSuggestion(
     val label: String,
     val subLabel: String,
@@ -101,6 +104,7 @@ fun BrowserScreen(
 
     val pages = remember { mutableMapOf<String, WebView>() }
     val tabPreviews = remember { mutableStateMapOf<String, Bitmap>() }
+    val desktopModes = remember { mutableStateMapOf<String, Boolean>() }
     var currentId by remember { mutableStateOf(viewModel.tabIds().first()) }
     var progress by remember { mutableIntStateOf(100) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -112,6 +116,12 @@ fun BrowserScreen(
     var findQuery by remember { mutableStateOf("") }
     var findMatchIndex by remember { mutableIntStateOf(0) }
     var findMatchTotal by remember { mutableIntStateOf(0) }
+
+    fun applyDesktopMode(wv: WebView, enabled: Boolean) {
+        wv.settings.userAgentString = if (enabled) DESKTOP_USER_AGENT else null
+        wv.settings.useWideViewPort = if (enabled) true else settings.wideViewport
+        wv.settings.loadWithOverviewMode = true
+    }
 
     fun capturePreview(tabId: String, wv: WebView?) {
         val view = wv ?: return
@@ -142,17 +152,16 @@ fun BrowserScreen(
         }
     }
 
-    fun newPage(url: String): WebView = WebView(context).apply {
+    fun newPage(url: String, desktop: Boolean = false): WebView = WebView(context).apply {
         setBackgroundColor(Color.TRANSPARENT)
         this.settings.javaScriptEnabled = settings.javaScript
         this.settings.domStorageEnabled = settings.domStorage
-        this.settings.useWideViewPort = settings.wideViewport
-        this.settings.loadWithOverviewMode = true
         this.settings.setSupportZoom(true)
         this.settings.builtInZoomControls = true
         this.settings.displayZoomControls = false
         this.settings.setSupportMultipleWindows(true)
         this.settings.javaScriptCanOpenWindowsAutomatically = true
+        applyDesktopMode(this, desktop)
         setFindListener { activeMatchOrdinal, numberOfMatches, isDoneCounting ->
             if (isDoneCounting) {
                 findMatchTotal = numberOfMatches
@@ -165,7 +174,9 @@ fun BrowserScreen(
         loadUrl(url)
     }
 
-    val webView = pages.getOrPut(currentId) { newPage(firstUrl) }
+    val webView = pages.getOrPut(currentId) {
+        newPage(firstUrl, desktopModes[currentId] == true)
+    }
     var bar by remember {
         mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
     }
@@ -236,8 +247,10 @@ fun BrowserScreen(
         closeFindBar()
         tabCount = viewModel.newTab(incognito = incognito)
         val newId = viewModel.tabIds().last()
-        pages[newId] = newPage(targetUrl)
+        desktopModes[newId] = false
+        pages[newId] = newPage(targetUrl, desktop = false)
         currentId = newId
+        BrowserCommands.isDesktopSite = false
         bar = bar.copy(text = if (targetUrl == Constants.HOME) "" else targetUrl)
         canGoBack = false
         canGoForward = false
@@ -265,6 +278,7 @@ fun BrowserScreen(
             onSelect = { id ->
                 currentId = id
                 val targetWeb = pages[id]
+                BrowserCommands.isDesktopSite = desktopModes[id] == true
                 bar = bar.copy(
                     text = targetWeb?.url.orEmpty().let {
                         if (it == "about:blank" || it == Constants.HOME) "" else it
@@ -277,8 +291,10 @@ fun BrowserScreen(
             onClose = { id ->
                 pages.remove(id)?.destroy()
                 tabPreviews.remove(id)
+                desktopModes.remove(id)
                 tabCount = viewModel.closeTab(id)
                 currentId = viewModel.tabIds().first()
+                BrowserCommands.isDesktopSite = desktopModes[currentId] == true
                 val activeWeb = pages[currentId]
                 bar = bar.copy(
                     text = activeWeb?.url.orEmpty().let {
@@ -313,8 +329,9 @@ fun BrowserScreen(
         }
     }
 
-    DisposableEffect(webView) {
+    DisposableEffect(currentId, webView) {
         BrowserCommands.attached = true
+        BrowserCommands.isDesktopSite = desktopModes[currentId] == true
         BrowserCommands.back = {
             if (webView.canGoBack()) {
                 webView.goBack()
@@ -356,9 +373,23 @@ fun BrowserScreen(
             true
         }
         BrowserCommands.desktopSite = { on ->
-            webView.settings.useWideViewPort = on
-            webView.settings.loadWithOverviewMode = on
-            webView.reload()
+            desktopModes[currentId] = on
+            BrowserCommands.isDesktopSite = on
+            applyDesktopMode(webView, on)
+            val currentUrl = webView.url.orEmpty()
+            // Convert common mobile subdomains (m. / mobile.) to desktop host when enabling desktop mode
+            val normalizedUrl = if (on && currentUrl.contains("://m.")) {
+                currentUrl.replaceFirst("://m.", "://www.")
+            } else if (on && currentUrl.contains("://mobile.")) {
+                currentUrl.replaceFirst("://mobile.", "://www.")
+            } else {
+                currentUrl
+            }
+            if (normalizedUrl.isNotBlank() && normalizedUrl != currentUrl) {
+                webView.loadUrl(normalizedUrl)
+            } else {
+                webView.reload()
+            }
             true
         }
         onDispose {

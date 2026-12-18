@@ -22,7 +22,7 @@ fun DesktopSiteActionScreen() = AppPageChrome(
     title = "Desktop site",
     body = "Sites show their wide layout, the one a computer sees.",
 ) {
-    var on by remember { mutableStateOf(false) }
+    var on by remember { mutableStateOf(BrowserCommands.isDesktopSite) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

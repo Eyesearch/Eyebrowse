@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ fun BrowserMenuScreen() = AppPageChrome(
 ) {
     var note by remember { mutableStateOf("") }
     var word by remember { mutableStateOf("") }
+    var desktopOn by remember { mutableStateOf(BrowserCommands.isDesktopSite) }
 
     Column {
         Action("Back") { note = if (BrowserCommands.back()) "Went back." else "Nothing to go back to." }
@@ -46,8 +48,31 @@ fun BrowserMenuScreen() = AppPageChrome(
             note = if (BrowserCommands.refresh()) "Loaded again." else "No page to refresh."
         }
         Action("Share") { note = if (BrowserCommands.share()) "Shared." else "No address to share." }
-        Action("Desktop site") {
-            note = if (BrowserCommands.desktopSite(true)) "Asked for the wide layout." else "No page."
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Desktop site",
+                color = Colours.Ink,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = desktopOn,
+                enabled = BrowserCommands.attached,
+                onCheckedChange = { enabled ->
+                    val ok = BrowserCommands.desktopSite(enabled)
+                    if (ok) {
+                        desktopOn = enabled
+                        note = if (enabled) "Desktop site enabled." else "Switched back to mobile site."
+                    } else {
+                        note = "No page."
+                    }
+                },
+            )
         }
 
         Row(

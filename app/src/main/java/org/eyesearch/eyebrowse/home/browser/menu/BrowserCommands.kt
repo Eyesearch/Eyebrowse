@@ -16,6 +16,9 @@ object BrowserCommands {
     var find: (String) -> Boolean = { false }
     var desktopSite: (Boolean) -> Boolean = { false }
 
+    /** Current desktop-site mode of the active tab so menu toggles reflect real state. */
+    var isDesktopSite: Boolean = false
+
     /** True when a page is on screen and can be told what to do. */
     var attached: Boolean = false
 }
