@@ -230,6 +230,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onAdd = { title, url -> marks.toggle(title, url); marksVersion += 1 },
                             onRemove = { url -> if (marks.isBookmarked(url)) marks.toggle("", url); marksVersion += 1 },
+    onEdit = { oldUrl, title, url ->
+        if (marks.isBookmarked(oldUrl)) marks.toggle("", oldUrl)
+        marks.toggle(title, url)
+        marksVersion += 1
+    },
                         )
                     } else if (startUrl == "menu/history") {
                         MenuHistoryScreen(items = remember(startUrl) { HistoryRepo(applicationContext).all().map { "${'$'}{it.title}\n${'$'}{it.url}" } })

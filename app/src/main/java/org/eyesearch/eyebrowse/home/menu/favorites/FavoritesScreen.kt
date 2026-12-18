@@ -31,9 +31,12 @@ fun FavoritesScreen(
     items: List<String>,
     onAdd: (String, String) -> Unit = { _, _ -> },
     onRemove: (String) -> Unit = {},
+    onEdit: (String, String, String) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var query by remember { mutableStateOf("") }
 
     if (adding) {
         AddBookmarkDialog(
@@ -41,6 +44,18 @@ fun FavoritesScreen(
             onAdd = { title, url ->
                 onAdd(title, url)
                 adding = false
+            },
+        )
+    }
+
+    editing?.let { (title, url) ->
+        AddBookmarkDialog(
+            startTitle = title,
+            startUrl = url,
+            onDismiss = { editing = null },
+            onAdd = { newTitle, newUrl ->
+                onEdit(url, newTitle, newUrl)
+                editing = null
             },
         )
     }
@@ -55,6 +70,13 @@ fun FavoritesScreen(
         Button(onClick = { adding = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
             Text("Add bookmark", color = Colours.Ink)
         }
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            placeholder = { Text("Search bookmarks", color = Colours.Ink) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        )
         if (items.isEmpty()) {
             Text(
                 text = "Nothing saved yet. Tap the star while a page is open, or add one here.",
@@ -63,7 +85,7 @@ fun FavoritesScreen(
             )
         }
         LazyColumn {
-            items(items) { entry ->
+            items(items.filter { it.contains(query, ignoreCase = true) }) { entry ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
@@ -72,6 +94,9 @@ fun FavoritesScreen(
                         color = Colours.Ink,
                         modifier = Modifier.weight(1f),
                     )
+                    TextButton(onClick = {
+                        editing = entry.substringBefore('\n') to entry.substringAfter('\n')
+                    }) { Text("Edit", color = Colours.Ink) }
                     TextButton(onClick = { onRemove(entry.substringAfter('\n')) }) {
                         Text("Remove", color = Colours.Ink)
                     }
@@ -82,9 +107,14 @@ fun FavoritesScreen(
 }
 
 @Composable
-private fun AddBookmarkDialog(onDismiss: () -> Unit, onAdd: (String, String) -> Unit) {
-    var title by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf("") }
+private fun AddBookmarkDialog(
+    startTitle: String = "",
+    startUrl: String = "",
+    onDismiss: () -> Unit,
+    onAdd: (String, String) -> Unit,
+) {
+    var title by remember { mutableStateOf(startTitle) }
+    var url by remember { mutableStateOf(startUrl) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
