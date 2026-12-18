@@ -15,13 +15,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,10 +34,6 @@ import org.eyesearch.eyebrowse.R
 
 /**
  * The four pages a person meets once, on the first launch.
- *
- * Every page asks for one thing and can be refused. The buttons do the thing they name: the default
- * browser opens the phone's own screen, the widget asks the launcher to pin it, notifications ask
- * Android, and sign in opens the account page.
  */
 @Composable
 fun OnboardingFlow(
@@ -47,7 +43,7 @@ fun OnboardingFlow(
     onSignIn: () -> Unit,
     onFinished: () -> Unit,
 ) {
-    var page by remember { mutableStateOf(0) }
+    var page by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
@@ -108,7 +104,7 @@ fun OnboardingFlow(
 
         OutlinedButton(
             onClick = { page += 1 },
-            modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(52.dp),
         ) {
             Text("Not now")
         }
@@ -132,8 +128,7 @@ fun OnboardingFlow(
             }
         }
 
-        // finished is a side effect, not something to do while drawing
-        androidx.compose.runtime.LaunchedEffect(page) {
+        LaunchedEffect(page) {
             if (page > 3) {
                 onFinished()
             }
@@ -151,12 +146,14 @@ private fun Page(picture: Int, title: String, body: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(top = 24.dp),
     )
     Text(
         text = body,
         style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(top = 12.dp),
     )
