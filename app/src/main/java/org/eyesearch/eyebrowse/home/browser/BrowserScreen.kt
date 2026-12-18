@@ -2,33 +2,44 @@ package org.eyesearch.eyebrowse.home.browser
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.core.util.Constants
+import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
 import org.eyesearch.eyebrowse.home.browser.addressbar.AddressBar
 import org.eyesearch.eyebrowse.home.browser.addressbar.AddressBarState
 import org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands
@@ -37,10 +48,18 @@ import org.eyesearch.eyebrowse.home.browser.page.PageSettings
 import org.eyesearch.eyebrowse.home.browser.tabs.TabCardsScreen
 import org.eyesearch.eyebrowse.home.browser.tabs.TabsStrip
 import org.eyesearch.eyebrowse.home.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.home.history.HistoryRepository
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
 import org.eyesearch.eyebrowse.home.settings.core.SettingsStore
 
-/** The whole browser: smart omnibox, loading progress, multi-tab WebView host, and navigation strip. */
+private data class OmniboxSuggestion(
+    val label: String,
+    val subLabel: String,
+    val queryOrUrl: String,
+    val badge: String,
+)
+
+/** The whole browser: smart omnibox with live suggestions, loading progress, multi-tab previews, and navigation strip. */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun BrowserScreen(
@@ -57,6 +76,8 @@ fun BrowserScreen(
     val firstUrl = initialUrl?.takeIf { it.isNotBlank() } ?: Constants.HOME
     val context = LocalContext.current
     val settingsStore = remember { SettingsStore(context) }
+    val historyRepo = remember { HistoryRepository(context) }
+    val bookmarksRepo = remember { BookmarksRepository(context) }
     val blocked = remember(settingsStore.trackingProtection) {
         if (settingsStore.trackingProtection) {
             ExternalsRepository(context).blockedHosts()
@@ -66,10 +87,27 @@ fun BrowserScreen(
     }
 
     val pages = remember { mutableMapOf<String, WebView>() }
+    val tabPreviews = remember { mutableStateMapOf<String, Bitmap>() }
     var currentId by remember { mutableStateOf(viewModel.tabIds().first()) }
     var progress by remember { mutableIntStateOf(100) }
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
+    var isEditingBar by remember { mutableStateOf(focusBar) }
+
+    fun capturePreview(tabId: String, wv: WebView?) {
+        val view = wv ?: return
+        if (view.width <= 0 || view.height <= 0) return
+        runCatching {
+            val scale = 0.35f
+            val bmpW = (view.width * scale).toInt().coerceAtLeast(1)
+            val bmpH = (view.height * scale).toInt().coerceAtLeast(1)
+            val bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.RGB_565)
+            val canvas = Canvas(bmp)
+            canvas.scale(scale, scale)
+            view.draw(canvas)
+            tabPreviews[tabId] = bmp
+        }
+    }
 
     fun triggerDownload(downloadUrl: String, contentDisposition: String? = null) {
         val name = contentDisposition
@@ -109,7 +147,59 @@ fun BrowserScreen(
     var tabCount by remember { mutableIntStateOf(viewModel.tabIds().size) }
     var showCards by remember { mutableStateOf(false) }
 
+    val suggestions = remember(bar.text, isEditingBar) {
+        val query = bar.text.trim()
+        if (!isEditingBar || query.isBlank()) {
+            emptyList()
+        } else {
+            val out = mutableListOf<OmniboxSuggestion>()
+            out.add(
+                OmniboxSuggestion(
+                    label = query,
+                    subLabel = "Search the web",
+                    queryOrUrl = query,
+                    badge = "\uD83D\uDD0D",
+                ),
+            )
+            bookmarksRepo.all()
+                .filter {
+                    it.title.contains(query, ignoreCase = true) ||
+                        it.url.contains(query, ignoreCase = true)
+                }
+                .take(2)
+                .forEach { bm ->
+                    out.add(
+                        OmniboxSuggestion(
+                            label = bm.title.ifBlank { bm.url },
+                            subLabel = bm.url,
+                            queryOrUrl = bm.url,
+                            badge = "\u2605",
+                        ),
+                    )
+                }
+            historyRepo.all()
+                .filter { h ->
+                    (h.title.contains(query, ignoreCase = true) ||
+                        h.url.contains(query, ignoreCase = true)) &&
+                        out.none { it.queryOrUrl == h.url }
+                }
+                .take(3)
+                .forEach { h ->
+                    out.add(
+                        OmniboxSuggestion(
+                            label = h.title.ifBlank { h.url },
+                            subLabel = h.url,
+                            queryOrUrl = h.url,
+                            badge = "\u23F2",
+                        ),
+                    )
+                }
+            out.take(5)
+        }
+    }
+
     fun openUrlInNewTab(targetUrl: String, incognito: Boolean = false) {
+        capturePreview(currentId, webView)
         tabCount = viewModel.newTab(incognito = incognito)
         val newId = viewModel.tabIds().last()
         pages[newId] = newPage(targetUrl)
@@ -117,12 +207,14 @@ fun BrowserScreen(
         bar = bar.copy(text = if (targetUrl == Constants.HOME) "" else targetUrl)
         canGoBack = false
         canGoForward = false
+        isEditingBar = false
     }
 
-    // Intercept system back button so browser navigates web history before exiting to HomeScreen
-    BackHandler(enabled = showCards || canGoBack || webView.canGoBack()) {
+    BackHandler(enabled = showCards || isEditingBar || canGoBack || webView.canGoBack()) {
         if (showCards) {
             showCards = false
+        } else if (isEditingBar) {
+            isEditingBar = false
         } else if (webView.canGoBack()) {
             webView.goBack()
             canGoBack = webView.canGoBack()
@@ -134,6 +226,7 @@ fun BrowserScreen(
         TabCardsScreen(
             normal = viewModel.normalItems().map { it.id to it.title },
             incognito = viewModel.incognitoItems().map { it.id to it.title },
+            previews = tabPreviews,
             onSelect = { id ->
                 currentId = id
                 val targetWeb = pages[id]
@@ -148,6 +241,7 @@ fun BrowserScreen(
             },
             onClose = { id ->
                 pages.remove(id)?.destroy()
+                tabPreviews.remove(id)
                 tabCount = viewModel.closeTab(id)
                 currentId = viewModel.tabIds().first()
                 val activeWeb = pages[currentId]
@@ -241,6 +335,7 @@ fun BrowserScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
+            isEditingBar = false
             viewModel.resolve(input)?.let { resolved ->
                 val url = if (settingsStore.httpsOnly && resolved.startsWith("http://")) {
                     resolved.replaceFirst("http://", "https://")
@@ -255,7 +350,10 @@ fun BrowserScreen(
         if (!toolbarAtBottom) {
             BrowserToolbar(
                 bar = bar,
-                onTextChange = { bar = bar.copy(text = it) },
+                onTextChange = {
+                    isEditingBar = true
+                    bar = bar.copy(text = it)
+                },
                 onGo = go,
                 onOpenMenu = onOpenMenu,
                 focusBar = focusBar,
@@ -270,6 +368,9 @@ fun BrowserScreen(
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth().height(2.5.dp),
                 )
+            }
+            if (suggestions.isNotEmpty()) {
+                SuggestionsDropdown(items = suggestions, onPick = go)
             }
         }
 
@@ -286,6 +387,9 @@ fun BrowserScreen(
                     progress = pct
                     canGoBack = webView.canGoBack()
                     canGoForward = webView.canGoForward()
+                    if (pct == 100) {
+                        capturePreview(currentId, webView)
+                    }
                 },
                 onOpenNewTab = { targetUrl ->
                     openUrlInNewTab(targetUrl)
@@ -295,7 +399,9 @@ fun BrowserScreen(
                 },
                 blockedHosts = { blocked },
                 onUrl = { url ->
-                    bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
+                    if (!isEditingBar) {
+                        bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
+                    }
                     canGoBack = webView.canGoBack()
                     canGoForward = webView.canGoForward()
                 },
@@ -303,6 +409,9 @@ fun BrowserScreen(
         }
 
         if (toolbarAtBottom) {
+            if (suggestions.isNotEmpty()) {
+                SuggestionsDropdown(items = suggestions, onPick = go)
+            }
             if (isLoading) {
                 LinearProgressIndicator(
                     progress = { progress / 100f },
@@ -313,7 +422,10 @@ fun BrowserScreen(
             }
             BrowserToolbar(
                 bar = bar,
-                onTextChange = { bar = bar.copy(text = it) },
+                onTextChange = {
+                    isEditingBar = true
+                    bar = bar.copy(text = it)
+                },
                 onGo = go,
                 onOpenMenu = onOpenMenu,
                 focusBar = focusBar,
@@ -345,13 +457,68 @@ fun BrowserScreen(
             onNewTab = {
                 openUrlInNewTab(Constants.HOME, incognito = false)
             },
-            onShowTabs = { showCards = true },
+            onShowTabs = {
+                capturePreview(currentId, webView)
+                showCards = true
+            },
             onBookmark = {
                 val url = webView.url.orEmpty()
                 onToggleBookmark(webView.title.orEmpty(), url)
             },
             isBookmarked = isBookmarked(webView.url.orEmpty()),
         )
+    }
+}
+
+@Composable
+private fun SuggestionsDropdown(
+    items: List<OmniboxSuggestion>,
+    onPick: (String) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        tonalElevation = 4.dp,
+        shadowElevation = 4.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            items.forEachIndexed { index, item ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onPick(item.queryOrUrl) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    Text(
+                        text = item.badge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 10.dp),
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = item.subLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (index < items.lastIndex) {
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.surfaceVariant)
+                }
+            }
+        }
     }
 }
 

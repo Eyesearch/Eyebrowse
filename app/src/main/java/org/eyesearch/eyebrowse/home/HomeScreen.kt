@@ -2,11 +2,11 @@ package org.eyesearch.eyebrowse.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -34,22 +35,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import org.eyesearch.eyebrowse.R
+import org.eyesearch.eyebrowse.core.storage.HistoryStore
+import java.net.URI
 
 /**
- * The home screen: who we are, where to type, the tiles, and where you have been.
- *
- * Everything scrolls in one grid on purpose. A grid inside a column with no height is a crash, and
- * that is what this screen did before it was measured for the first time on a phone.
+ * The home screen: who we are, where to type, the tiles, and clickable recent visits.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     appName: String,
     tiles: List<PinnedApp>,
-    recent: List<String>,
+    recent: List<HistoryStore.Visit>,
     onOpen: (String) -> Unit,
     onLongPress: (PinnedApp) -> Unit,
     onAdd: (PinnedApp) -> Unit = {},
@@ -145,6 +147,8 @@ fun HomeScreen(
                         Text(
                             text = tile.name,
                             style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
@@ -161,15 +165,18 @@ fun HomeScreen(
 
             if (recent.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(text = "Nothing visited yet.", modifier = Modifier.padding(bottom = 16.dp))
+                    Text(
+                        text = "Nothing visited yet.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
                 }
             } else {
-                items(recent.take(5)) { entry ->
-                    Text(
-                        text = entry,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 4.dp),
-                    )
+                items(
+                    items = recent.take(5),
+                    span = { GridItemSpan(maxLineSpan) },
+                ) { visit ->
+                    RecentVisitCard(visit = visit, onClick = { onOpen(visit.url) })
                 }
             }
         }
@@ -180,12 +187,56 @@ fun HomeScreen(
     }
 }
 
-/**
- * The logo we ship, by name, without reflection.
- *
- * Reflection on R fields works in a debug build and can quietly fail in a release one, which would
- * leave every tile without its logo. A list of names is boring and cannot do that.
- */
+@Composable
+private fun RecentVisitCard(visit: HistoryStore.Visit, onClick: () -> Unit) {
+    val host = remember(visit.url) {
+        runCatching { URI(visit.url).host?.removePrefix("www.") }.getOrNull().orEmpty()
+    }
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            AsyncImage(
+                model = faviconOf(visit.url),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp).clip(CircleShape),
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(
+                    text = visit.title.ifBlank { host.ifBlank { visit.url } },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (host.isNotBlank()) {
+                    Text(
+                        text = host,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Text(
+                text = "\u2197",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+    }
+}
+
 private fun bundledIcon(name: String?): Int? = when (name) {
     "ic_indo_workspace" -> R.drawable.ic_indo_workspace
     "ic_sankalp" -> R.drawable.ic_sankalp
@@ -196,13 +247,11 @@ private fun bundledIcon(name: String?): Int? = when (name) {
     else -> null
 }
 
-/** The icon a site serves for itself. */
 private fun faviconOf(url: String): String {
-    val host = runCatching { java.net.URI(url).host }.getOrNull() ?: return ""
+    val host = runCatching { URI(url).host }.getOrNull() ?: return ""
     return "https://$host/favicon.ico"
 }
 
-/** Adding a tile: a name and where it goes, nothing more. */
 @Composable
 private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
     var name by remember { mutableStateOf("") }
@@ -231,7 +280,6 @@ private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
     )
 }
 
-/** The search bar and its menu button, in one row, in the order the person asked for. */
 @Composable
 private fun SearchRow(onOpen: (String) -> Unit, onOpenMenu: () -> Unit) {
     Row(
@@ -240,13 +288,19 @@ private fun SearchRow(onOpen: (String) -> Unit, onOpenMenu: () -> Unit) {
     ) {
         Surface(
             modifier = Modifier.weight(1f).height(48.dp),
-            shape = RoundedCornerShape(24.dp),
-            tonalElevation = 2.dp,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceVariant,
         ) {
             TextButton(onClick = { onOpen("") }, modifier = Modifier.fillMaxSize()) {
-                Text("Search or enter address", color = org.eyesearch.eyebrowse.branding.Colours.Ink)
+                Text(
+                    text = "Search or enter address",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                )
             }
         }
-        IconButton(onClick = onOpenMenu) { Text("\u2630") }
+        IconButton(onClick = onOpenMenu) {
+            Text("\u2630", color = MaterialTheme.colorScheme.onSurface)
+        }
     }
 }
