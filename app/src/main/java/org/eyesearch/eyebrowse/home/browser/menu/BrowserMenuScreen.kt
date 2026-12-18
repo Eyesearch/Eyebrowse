@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -22,12 +23,9 @@ import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /**
  * What you can do to the page in front of you.
- *
- * Main keeps these in the browser's own menu; so does this. Each row calls the page directly and
- * says what happened, instead of opening a page that repeats the words back.
  */
 @Composable
-fun BrowserMenuScreen() = AppPageChrome(
+fun BrowserMenuScreen(onReturnToPage: () -> Unit = {}) = AppPageChrome(
     title = "Page",
     body = if (BrowserCommands.attached) {
         "These act on the page you were reading."
@@ -40,14 +38,18 @@ fun BrowserMenuScreen() = AppPageChrome(
     var desktopOn by remember { mutableStateOf(BrowserCommands.isDesktopSite) }
 
     Column {
-        Action("Back") { note = if (BrowserCommands.back()) "Went back." else "Nothing to go back to." }
+        Action("Back") {
+            if (BrowserCommands.back()) onReturnToPage() else note = "Nothing to go back to."
+        }
         Action("Forward") {
-            note = if (BrowserCommands.forward()) "Went forward." else "Nothing to go forward to."
+            if (BrowserCommands.forward()) onReturnToPage() else note = "Nothing to go forward to."
         }
         Action("Refresh") {
-            note = if (BrowserCommands.refresh()) "Loaded again." else "No page to refresh."
+            if (BrowserCommands.refresh()) onReturnToPage() else note = "No page to refresh."
         }
-        Action("Share") { note = if (BrowserCommands.share()) "Shared." else "No address to share." }
+        Action("Share") {
+            if (BrowserCommands.share()) onReturnToPage() else note = "No address to share."
+        }
 
         Row(
             modifier = Modifier
@@ -57,7 +59,7 @@ fun BrowserMenuScreen() = AppPageChrome(
         ) {
             Text(
                 text = "Desktop site",
-                color = Colours.Ink,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             Switch(
@@ -67,7 +69,7 @@ fun BrowserMenuScreen() = AppPageChrome(
                     val ok = BrowserCommands.desktopSite(enabled)
                     if (ok) {
                         desktopOn = enabled
-                        note = if (enabled) "Desktop site enabled." else "Switched back to mobile site."
+                        onReturnToPage()
                     } else {
                         note = "No page."
                     }
@@ -88,14 +90,22 @@ fun BrowserMenuScreen() = AppPageChrome(
             )
             Button(
                 onClick = {
-                    note = if (BrowserCommands.find(word)) "Marked on the page." else "No page."
+                    if (BrowserCommands.find(word)) {
+                        onReturnToPage()
+                    } else {
+                        note = "No page."
+                    }
                 },
                 modifier = Modifier.padding(start = 8.dp),
-            ) { Text("Find", color = Colours.Ink) }
+            ) { Text("Find", color = Colours.GreenInk) }
         }
 
         if (note.isNotBlank()) {
-            Text(text = note, color = Colours.Ink, modifier = Modifier.padding(top = 12.dp))
+            Text(
+                text = note,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 12.dp),
+            )
         }
     }
 }
@@ -103,6 +113,10 @@ fun BrowserMenuScreen() = AppPageChrome(
 @Composable
 private fun Action(label: String, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(text = label, color = Colours.Ink, modifier = Modifier.fillMaxWidth())
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

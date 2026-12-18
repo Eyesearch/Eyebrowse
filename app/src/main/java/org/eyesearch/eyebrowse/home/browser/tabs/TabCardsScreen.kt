@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,20 +49,29 @@ fun TabCardsScreen(
     var query by remember { mutableStateOf("") }
     var grid by remember { mutableStateOf(true) }
 
-    Column(modifier = Modifier.fillMaxSize().background(Colours.Paper).padding(12.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(12.dp),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onNewNormal) { Text("+", color = Colours.Ink) }
+            TextButton(onClick = onNewNormal) {
+                Text("+", color = MaterialTheme.colorScheme.onBackground)
+            }
             Text(
                 text = "${normal.size + incognito.size} tabs",
-                color = Colours.Ink,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
             TabGridSwitch(grid = grid, onToggle = { grid = it })
-            TextButton(onClick = onDone) { Text("Done", color = Colours.Ink) }
+            TextButton(onClick = onDone) {
+                Text("Done", color = MaterialTheme.colorScheme.onBackground)
+            }
         }
 
         TabSearchBox(query = query, onQuery = { query = it })
@@ -101,14 +111,14 @@ private fun Group(
 ) {
     Text(
         text = title,
-        color = Colours.Ink,
+        color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Medium,
         modifier = Modifier.padding(top = 8.dp),
     )
     if (titles.isEmpty()) {
         Text(
             text = if (onNew == null) "No tabs here." else "No incognito tabs.",
-            color = Colours.Ink,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 4.dp),
         )
     }
@@ -121,30 +131,32 @@ private fun Group(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         itemsIndexed(titles) { _, item ->
+            val headerBg = if (incognito) Colours.Sky else Colours.Green
+            val headerText = if (incognito) Colours.SkyInk else Colours.GreenInk
             Box(
                 modifier = Modifier
                     .height(150.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (incognito) Colours.RustSoft else Colours.PaperDim)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { onSelect(item.first) },
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(if (incognito) Colours.Sky else Colours.Green)
+                            .background(headerBg)
                             .padding(start = 10.dp, end = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = item.second,
-                            color = Colours.Ink,
+                            color = headerText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
                         TextButton(onClick = { onClose(item.first) }) {
-                            Text("\u00d7", color = Colours.Ink)
+                            Text("\u00d7", color = headerText)
                         }
                     }
                     TabThumbnail(
@@ -158,7 +170,7 @@ private fun Group(
     }
     if (onNew != null) {
         TextButton(onClick = onNew, modifier = Modifier.padding(top = 4.dp)) {
-            Text("New incognito tab", color = Colours.Ink)
+            Text("New incognito tab", color = MaterialTheme.colorScheme.onBackground)
         }
     }
 }
