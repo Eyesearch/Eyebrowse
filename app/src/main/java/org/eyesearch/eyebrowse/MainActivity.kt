@@ -405,6 +405,8 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == null) {
+                        val homeModel = remember { org.eyesearch.eyebrowse.home.HomeViewModel(applicationContext) }
+                        remember(startUrl) { homeModel.reload() }
                         val pinned = remember { PinnedAppsRepository(applicationContext) }
                         // read again every time home is shown, or a page you just visited is missing
                         val tiles = remember(startUrl) { pinned.all() }
@@ -433,16 +435,16 @@ class MainActivity : ComponentActivity() {
                         ) {
                             HomeScreen(
                                 appName = getString(R.string.app_name),
-                                tiles = tiles,
-                                recent = recent,
+                                tiles = homeModel.tiles,
+                                recent = homeModel.recent,
                                 // an empty url means "let me type": the browser opens with the cursor
                                 // in the bar, so the search goes to the engine and nowhere else
                                 onOpen = { url -> startUrl = url.ifBlank { "" } },
                                 onLongPress = { tile ->
-                                    pinned.remove(tile.url)
+                                    homeModel.removeTile(tile.url)
                                     startUrl = null
                                 },
-                                onAdd = { app -> pinned.add(app) },
+                                onAdd = { app -> homeModel.addTile(app) },
                                 onOpenMenu = { scope.launch { drawerState.open() } },
                                 toolbarAtBottom = toolbarAtBottom,
                             )
