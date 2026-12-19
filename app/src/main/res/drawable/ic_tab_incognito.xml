@@ -3,7 +3,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
+    android:tint="#FF000000">
     <!-- Google Chrome Incognito Hat & Glasses Vector -->
     <path
         android:fillColor="@android:color/white"
