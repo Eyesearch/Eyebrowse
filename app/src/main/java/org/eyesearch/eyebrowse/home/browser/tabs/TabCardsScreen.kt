@@ -1,6 +1,7 @@
 package org.eyesearch.eyebrowse.home.browser.tabs
 
 import android.graphics.Bitmap
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,18 +39,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import org.eyesearch.eyebrowse.R
 import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.browser.BrowserViewModel
 import java.net.URI
 
 /**
  * Full-screen scrollable tab switcher with centered top header ("Tabs" + "+"),
- * centered 50%-width icon-only mode switcher (Normal, Incognito, Groups) with 25% margins
- * on left and right, live search by title/URL, active tab highlight, and individual close (X).
+ * centered 50%-width Google vector SVG icon-only mode switcher (Normal, Incognito, Groups)
+ * with 25% margins on left and right, live search by title/URL, active tab highlight,
+ * and individual close (X).
  */
 @Composable
 fun TabCardsScreen(
@@ -154,7 +157,7 @@ fun TabCardsScreen(
             }
         }
 
-        // Row 2: 25% left space, 50% centered icon-only switcher (Normal, Incognito, Groups), 25% right space
+        // Row 2: 25% left space, 50% centered Google vector SVG icon-only switcher, 25% right space
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -167,7 +170,7 @@ fun TabCardsScreen(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
                     .weight(0.50f)
-                    .height(40.dp),
+                    .height(42.dp),
             ) {
                 Row(
                     modifier = Modifier
@@ -176,21 +179,23 @@ fun TabCardsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    ModeIconButton(
-                        glyph = "\u25A2",
+                    SvgModeIconButton(
+                        iconRes = R.drawable.ic_tab_normal,
+                        contentDescription = "Normal tabs",
                         selected = selectedMode == 0,
                         onClick = { selectedMode = 0 },
                         modifier = Modifier.weight(1f),
                     )
-                    ModeIconButton(
-                        icon = Icons.Rounded.Lock,
+                    SvgModeIconButton(
+                        iconRes = R.drawable.ic_tab_incognito,
                         contentDescription = "Incognito tabs",
                         selected = selectedMode == 1,
                         onClick = { selectedMode = 1 },
                         modifier = Modifier.weight(1f),
                     )
-                    ModeIconButton(
-                        glyph = "\u25A6",
+                    SvgModeIconButton(
+                        iconRes = R.drawable.ic_tab_groups,
+                        contentDescription = "Tab groups",
                         selected = selectedMode == 2,
                         onClick = { selectedMode = 2 },
                         modifier = Modifier.weight(1f),
@@ -307,13 +312,12 @@ fun TabCardsScreen(
 }
 
 @Composable
-private fun ModeIconButton(
+private fun SvgModeIconButton(
+    @DrawableRes iconRes: Int,
+    contentDescription: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    glyph: String? = null,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    contentDescription: String? = null,
 ) {
     val contentTint = if (selected) {
         MaterialTheme.colorScheme.onPrimaryContainer
@@ -322,7 +326,7 @@ private fun ModeIconButton(
     }
     Surface(
         shape = RoundedCornerShape(11.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
         border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
         modifier = modifier
             .fillMaxSize()
@@ -333,20 +337,12 @@ private fun ModeIconButton(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize(),
         ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = contentDescription,
-                    tint = contentTint,
-                    modifier = Modifier.size(18.dp),
-                )
-            } else if (glyph != null) {
-                Text(
-                    text = glyph,
-                    fontSize = 16.sp,
-                    color = contentTint,
-                )
-            }
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = contentDescription,
+                tint = contentTint,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
