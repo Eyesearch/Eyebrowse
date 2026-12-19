@@ -15,18 +15,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,9 +48,9 @@ import org.eyesearch.eyebrowse.home.browser.BrowserViewModel
 import java.net.URI
 
 /**
- * Full-screen scrollable tab switcher with icon mode tabs (Normal, Incognito, Groups),
- * live search by title/URL, active tab highlight, individual close (X), Close all, and
- * a large context-aware (+) button at the bottom.
+ * Full-screen scrollable tab switcher with centered top header ("Tabs" + "+"),
+ * centered 50%-width icon-only mode switcher (Normal, Incognito, Groups) with 25% margins
+ * on left and right, live search by title/URL, active tab highlight, and individual close (X).
  */
 @Composable
 fun TabCardsScreen(
@@ -101,44 +98,26 @@ fun TabCardsScreen(
         }
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Column(
+        // Row 1: Top header with centered "Tabs" title and "+" icon button on the right
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .fillMaxWidth()
+                .height(44.dp),
         ) {
-            // Top bar: icon-based mode selector (Normal / Incognito / Groups), Grid switch, Done
             Row(
-                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.align(Alignment.CenterStart),
             ) {
-                ModeTabChip(
-                    glyph = "\u25A2",
-                    count = normal.size,
-                    selected = selectedMode == 0,
-                    onClick = { selectedMode = 0 },
-                )
-                ModeTabChip(
-                    icon = Icons.Rounded.Lock,
-                    contentDescription = "Incognito tabs",
-                    count = incognito.size,
-                    selected = selectedMode == 1,
-                    onClick = { selectedMode = 1 },
-                )
-                ModeTabChip(
-                    glyph = "\u25A6",
-                    count = groupedByHost.size,
-                    selected = selectedMode == 2,
-                    onClick = { selectedMode = 2 },
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                TabGridSwitch(grid = grid, onToggle = { grid = it })
-                TextButton(onClick = onDone) {
+                TextButton(
+                    onClick = onDone,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
                     Text(
                         text = "Done",
                         color = MaterialTheme.colorScheme.onBackground,
@@ -147,138 +126,191 @@ fun TabCardsScreen(
                 }
             }
 
-            TabSearchBox(query = query, onQuery = { query = it })
+            Text(
+                text = "Tabs",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.align(Alignment.Center),
+            )
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(if (grid) 2 else 1),
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(bottom = 92.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterEnd),
             ) {
-                when (selectedMode) {
-                    0 -> {
+                TabGridSwitch(grid = grid, onToggle = { grid = it })
+                IconButton(
+                    onClick = {
+                        if (selectedMode == 1) onNewIncognito() else onNewNormal()
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = if (selectedMode == 1) "New incognito tab" else "New tab",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+        }
+
+        // Row 2: 25% left space, 50% centered icon-only switcher (Normal, Incognito, Groups), 25% right space
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Spacer(modifier = Modifier.weight(0.25f))
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier
+                    .weight(0.50f)
+                    .height(40.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    ModeIconButton(
+                        glyph = "\u25A2",
+                        selected = selectedMode == 0,
+                        onClick = { selectedMode = 0 },
+                        modifier = Modifier.weight(1f),
+                    )
+                    ModeIconButton(
+                        icon = Icons.Rounded.Lock,
+                        contentDescription = "Incognito tabs",
+                        selected = selectedMode == 1,
+                        onClick = { selectedMode = 1 },
+                        modifier = Modifier.weight(1f),
+                    )
+                    ModeIconButton(
+                        glyph = "\u25A6",
+                        selected = selectedMode == 2,
+                        onClick = { selectedMode = 2 },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.weight(0.25f))
+        }
+
+        TabSearchBox(query = query, onQuery = { query = it })
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(if (grid) 2 else 1),
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            when (selectedMode) {
+                0 -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        TabGroupHeader(
+                            title = "Normal (${filteredNormal.size})",
+                            onClearAll = if (normal.isNotEmpty()) onCloseAllNormal else null,
+                        )
+                    }
+                    if (filteredNormal.isEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            TabGroupHeader(
-                                title = "Normal (${filteredNormal.size})",
-                                onClearAll = if (normal.isNotEmpty()) onCloseAllNormal else null,
+                            Text(
+                                text = if (trimmed.isNotEmpty()) "No matching normal tabs." else "No normal tabs open.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
                             )
                         }
-                        if (filteredNormal.isEmpty()) {
+                    } else {
+                        items(filteredNormal, key = { it.id }) { item ->
+                            TabCardItem(
+                                item = item,
+                                isActive = item.id == activeTabId,
+                                incognito = false,
+                                preview = previews[item.id],
+                                onSelect = { onSelect(item.id) },
+                                onClose = { onClose(item.id) },
+                            )
+                        }
+                    }
+                }
+
+                1 -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        TabGroupHeader(
+                            title = "Incognito (${filteredIncognito.size})",
+                            onClearAll = if (incognito.isNotEmpty()) onCloseAllIncognito else null,
+                        )
+                    }
+                    if (filteredIncognito.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = if (trimmed.isNotEmpty()) "No matching incognito tabs." else "No incognito tabs open.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                            )
+                        }
+                    } else {
+                        items(filteredIncognito, key = { it.id }) { item ->
+                            TabCardItem(
+                                item = item,
+                                isActive = item.id == activeTabId,
+                                incognito = true,
+                                preview = previews[item.id],
+                                onSelect = { onSelect(item.id) },
+                                onClose = { onClose(item.id) },
+                            )
+                        }
+                    }
+                }
+
+                else -> {
+                    if (groupedByHost.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = "No tab groups available.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+                            )
+                        }
+                    } else {
+                        groupedByHost.forEach { (groupName, entries) ->
                             item(span = { GridItemSpan(maxLineSpan) }) {
-                                Text(
-                                    text = if (trimmed.isNotEmpty()) "No matching normal tabs." else "No normal tabs open.",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                                TabGroupHeader(
+                                    title = "$groupName (${entries.size})",
+                                    onClearAll = null,
                                 )
                             }
-                        } else {
-                            items(filteredNormal, key = { it.id }) { item ->
+                            items(entries, key = { it.first.id }) { (item, isIncog) ->
                                 TabCardItem(
                                     item = item,
                                     isActive = item.id == activeTabId,
-                                    incognito = false,
+                                    incognito = isIncog,
                                     preview = previews[item.id],
                                     onSelect = { onSelect(item.id) },
                                     onClose = { onClose(item.id) },
                                 )
-                            }
-                        }
-                    }
-
-                    1 -> {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            TabGroupHeader(
-                                title = "Incognito (${filteredIncognito.size})",
-                                onClearAll = if (incognito.isNotEmpty()) onCloseAllIncognito else null,
-                            )
-                        }
-                        if (filteredIncognito.isEmpty()) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
-                                Text(
-                                    text = if (trimmed.isNotEmpty()) "No matching incognito tabs." else "No incognito tabs open.",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
-                                )
-                            }
-                        } else {
-                            items(filteredIncognito, key = { it.id }) { item ->
-                                TabCardItem(
-                                    item = item,
-                                    isActive = item.id == activeTabId,
-                                    incognito = true,
-                                    preview = previews[item.id],
-                                    onSelect = { onSelect(item.id) },
-                                    onClose = { onClose(item.id) },
-                                )
-                            }
-                        }
-                    }
-
-                    else -> {
-                        if (groupedByHost.isEmpty()) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
-                                Text(
-                                    text = "No tab groups available.",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
-                                )
-                            }
-                        } else {
-                            groupedByHost.forEach { (groupName, entries) ->
-                                item(span = { GridItemSpan(maxLineSpan) }) {
-                                    TabGroupHeader(
-                                        title = "$groupName (${entries.size})",
-                                        onClearAll = null,
-                                    )
-                                }
-                                items(entries, key = { it.first.id }) { (item, isIncog) ->
-                                    TabCardItem(
-                                        item = item,
-                                        isActive = item.id == activeTabId,
-                                        incognito = isIncog,
-                                        preview = previews[item.id],
-                                        onSelect = { onSelect(item.id) },
-                                        onClose = { onClose(item.id) },
-                                    )
-                                }
                             }
                         }
                     }
                 }
             }
         }
-
-        // Large context-aware (+) button: opens Incognito tab in Incognito mode, Normal tab otherwise
-        FloatingActionButton(
-            onClick = {
-                if (selectedMode == 1) onNewIncognito() else onNewNormal()
-            },
-            shape = CircleShape,
-            containerColor = if (selectedMode == 1) Colours.Sky else Colours.Green,
-            contentColor = if (selectedMode == 1) Colours.SkyInk else Colours.GreenInk,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(20.dp)
-                .size(62.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = if (selectedMode == 1) "New incognito tab" else "New tab",
-                modifier = Modifier.size(32.dp),
-            )
-        }
     }
 }
 
 @Composable
-private fun ModeTabChip(
-    count: Int,
+private fun ModeIconButton(
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     glyph: String? = null,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     contentDescription: String? = null,
@@ -289,39 +321,32 @@ private fun ModeTabChip(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier
-            .height(38.dp)
-            .clip(RoundedCornerShape(12.dp))
+        shape = RoundedCornerShape(11.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(11.dp))
             .clickable(onClick = onClick),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 10.dp),
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize(),
         ) {
             if (icon != null) {
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
                     tint = contentTint,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(18.dp),
                 )
             } else if (glyph != null) {
                 Text(
                     text = glyph,
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     color = contentTint,
                 )
             }
-            Spacer(modifier = Modifier.width(5.dp))
-            Text(
-                text = "$count",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = contentTint,
-            )
         }
     }
 }
