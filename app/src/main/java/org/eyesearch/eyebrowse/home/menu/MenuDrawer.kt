@@ -154,7 +154,6 @@ data class MenuPage(val title: String, val route: String)
 
 val PAGES = listOf(
     MenuPage("Page", "browser/menu"),
-    MenuPage("Tabs", "tabs"),
     MenuPage("Favorites", "menu/favorites"),
     MenuPage("History", "menu/history"),
     MenuPage("Downloads", "menu/downloads"),

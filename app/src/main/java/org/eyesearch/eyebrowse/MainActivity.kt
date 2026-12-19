@@ -48,7 +48,6 @@ import org.eyesearch.eyebrowse.home.browser.menu.FindInPageActionScreen
 import org.eyesearch.eyebrowse.home.browser.menu.ForwardActionScreen
 import org.eyesearch.eyebrowse.home.browser.menu.RefreshActionScreen
 import org.eyesearch.eyebrowse.home.browser.menu.ShareActionScreen
-import org.eyesearch.eyebrowse.home.tabs.TabsScreen
 import org.eyesearch.eyebrowse.home.settings.language.LanguageScreen
 import org.eyesearch.eyebrowse.home.settings.accessibility.AccessibilityScreen
 import org.eyesearch.eyebrowse.home.settings.httpsonly.HttpsOnlyScreen
@@ -366,18 +365,6 @@ class MainActivity : ComponentActivity() {
                         FindInPageActionScreen()
                     } else if (startUrl == "browser/menu/desktop") {
                         DesktopSiteActionScreen()
-                    } else if (startUrl == "tabs" || startUrl == "settings/tabs") {
-                        val tabsStore = remember {
-                            org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
-                        }
-                        var keepTabs by remember { mutableStateOf(tabsStore.keepTabs) }
-                        TabsScreen(
-                            keep = keepTabs,
-                            onToggle = { value ->
-                                keepTabs = value
-                                tabsStore.keepTabs = value
-                            },
-                        )
                     } else if (startUrl == "settings/language") {
                         LanguageScreen()
                     } else if (startUrl == "settings/accessibility") {
