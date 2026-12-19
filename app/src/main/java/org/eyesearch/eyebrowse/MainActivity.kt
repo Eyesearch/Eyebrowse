@@ -180,7 +180,7 @@ class MainActivity : ComponentActivity() {
                         drawerState = pageDrawer,
                         gesturesEnabled = true,
                         drawerContent = {
-                            androidx.compose.material3.ModalDrawerSheet {
+                            org.eyesearch.eyebrowse.home.menu.MenuPopup {
                                 MenuDrawer(
                                     signedIn = isSignedIn,
                                     onSignIn = {
@@ -486,7 +486,7 @@ class MainActivity : ComponentActivity() {
                             drawerState = drawerState,
                             gesturesEnabled = true,
                             drawerContent = {
-                                androidx.compose.material3.ModalDrawerSheet {
+                                org.eyesearch.eyebrowse.home.menu.MenuPopup {
                                     MenuDrawer(
                                         signedIn = isSignedIn,
                                         onSignIn = {
@@ -534,7 +534,7 @@ class MainActivity : ComponentActivity() {
                             drawerState = browserDrawer,
                             gesturesEnabled = true,
                             drawerContent = {
-                                androidx.compose.material3.ModalDrawerSheet {
+                                org.eyesearch.eyebrowse.home.menu.MenuPopup {
                                     MenuDrawer(
                                         signedIn = isSignedIn,
                                         onSignIn = {
