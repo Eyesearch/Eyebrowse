@@ -2,8 +2,6 @@ package org.eyesearch.eyebrowse.home.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
 /**
@@ -30,7 +28,6 @@ val SETTINGS = listOf(
     "Toolbar" to "settings/toolbar",
     "Notifications" to "settings/notifications",
     "Sync" to "settings/sync",
-    "Tabs" to "settings/tabs",
     "Language" to "settings/language",
     "Accessibility" to "settings/accessibility",
     "HTTPS only" to "settings/https-only",

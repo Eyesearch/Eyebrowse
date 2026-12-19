@@ -90,6 +90,8 @@ fun BrowserScreen(
     settings: PageSettings = PageSettings(),
     downloads: DownloadsRepository? = null,
     initialUrl: String? = null,
+    initialShowCards: Boolean = false,
+    onCardsShown: () -> Unit = {},
     onGoHome: () -> Unit = {},
     onOpenMenu: () -> Unit = {},
     toolbarAtBottom: Boolean = false,
@@ -207,7 +209,14 @@ fun BrowserScreen(
         mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
     }
     var tabCount by remember { mutableIntStateOf(viewModel.tabIds().size) }
-    var showCards by remember { mutableStateOf(false) }
+    var showCards by remember { mutableStateOf(initialShowCards) }
+
+    LaunchedEffect(initialShowCards) {
+        if (initialShowCards) {
+            showCards = true
+            onCardsShown()
+        }
+    }
 
     fun syncBarToTab(targetId: String) {
         currentId = targetId
@@ -658,7 +667,7 @@ fun BrowserScreen(
             },
             onShare = { shareCurrentPage() },
             onNewTab = {
-                openUrlInNewTab(defaultNewTabUrl(), incognito = false)
+                openUrlInNewTab(defaultNewTabUrl(), incognito = isCurrentIncognito)
             },
             onShowTabs = {
                 capturePreview(currentId, webView)

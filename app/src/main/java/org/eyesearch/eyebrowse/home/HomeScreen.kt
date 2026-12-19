@@ -2,11 +2,14 @@ package org.eyesearch.eyebrowse.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import org.eyesearch.eyebrowse.R
 import org.eyesearch.eyebrowse.core.storage.HistoryStore
@@ -52,7 +56,9 @@ fun HomeScreen(
     appName: String,
     tiles: List<PinnedApp>,
     recent: List<HistoryStore.Visit>,
+    tabCount: Int = 1,
     onOpen: (String) -> Unit,
+    onOpenTabs: () -> Unit = {},
     onLongPress: (PinnedApp) -> Unit,
     onAdd: (PinnedApp) -> Unit = {},
     onOpenMenu: () -> Unit = {},
@@ -73,22 +79,30 @@ fun HomeScreen(
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 20.dp, bottom = 14.dp),
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_mark),
                 contentDescription = null,
-                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)),
+                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)),
             )
             Text(
                 text = appName,
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = 10.dp),
             )
         }
 
         if (!toolbarAtBottom) {
-            SearchRow(onOpen = onOpen, onOpenMenu = onOpenMenu)
+            SearchRow(
+                tabCount = tabCount,
+                onOpen = onOpen,
+                onOpenTabs = onOpenTabs,
+                onOpenMenu = onOpenMenu,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
         }
 
         LazyVerticalGrid(
@@ -182,7 +196,12 @@ fun HomeScreen(
         }
 
         if (toolbarAtBottom) {
-            SearchRow(onOpen = onOpen, onOpenMenu = onOpenMenu)
+            SearchRow(
+                tabCount = tabCount,
+                onOpen = onOpen,
+                onOpenTabs = onOpenTabs,
+                onOpenMenu = onOpenMenu,
+            )
         }
     }
 }
@@ -281,10 +300,16 @@ private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
 }
 
 @Composable
-private fun SearchRow(onOpen: (String) -> Unit, onOpenMenu: () -> Unit) {
+private fun SearchRow(
+    tabCount: Int,
+    onOpen: (String) -> Unit,
+    onOpenTabs: () -> Unit,
+    onOpenMenu: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Surface(
             modifier = Modifier.weight(1f).height(48.dp),
@@ -295,7 +320,29 @@ private fun SearchRow(onOpen: (String) -> Unit, onOpenMenu: () -> Unit) {
                 Text(
                     text = "Search or enter address",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                )
+            }
+        }
+        IconButton(onClick = onOpenTabs) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(
+                        width = 1.75.dp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        shape = RoundedCornerShape(6.dp),
+                    ),
+            ) {
+                Text(
+                    text = if (tabCount > 99) "99+" else "$tabCount",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }

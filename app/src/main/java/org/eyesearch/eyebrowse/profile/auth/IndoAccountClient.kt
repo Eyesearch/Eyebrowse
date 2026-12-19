@@ -62,10 +62,10 @@ class HttpIndoAccountClient(
         /**
          * The page a person signs in on. It must be a page that, when finished, redirects to
          * indobrowse://auth#token=..., which is the only way a token enters this app.
-         *
-         * This address is the one thing here I cannot verify from this side: it has to be the real
-         * account page. One line to change when you confirm it.
          */
         const val ACCOUNT_PAGE_URL = "https://account.indoworkspace.in/app-signin"
+
+        /** The unified account management console for signed-in users. */
+        const val ACCOUNT_MANAGE_URL = "https://cloud.indoworkspace.in"
     }
 }

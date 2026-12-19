@@ -48,7 +48,7 @@ import org.eyesearch.eyebrowse.home.browser.menu.FindInPageActionScreen
 import org.eyesearch.eyebrowse.home.browser.menu.ForwardActionScreen
 import org.eyesearch.eyebrowse.home.browser.menu.RefreshActionScreen
 import org.eyesearch.eyebrowse.home.browser.menu.ShareActionScreen
-import org.eyesearch.eyebrowse.home.settings.tabs.TabsScreen
+import org.eyesearch.eyebrowse.home.tabs.TabsScreen
 import org.eyesearch.eyebrowse.home.settings.language.LanguageScreen
 import org.eyesearch.eyebrowse.home.settings.accessibility.AccessibilityScreen
 import org.eyesearch.eyebrowse.home.settings.httpsonly.HttpsOnlyScreen
@@ -62,6 +62,7 @@ import org.eyesearch.eyebrowse.home.settings.theme.ThemePreferences
 import org.eyesearch.eyebrowse.home.settings.theme.ThemeScreen
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.eyesearch.eyebrowse.home.history.HistoryRepository
@@ -138,6 +139,7 @@ class MainActivity : ComponentActivity() {
                 var engineId by remember { mutableStateOf(engineStore.engineId) }
                 var startUrl by remember { mutableStateOf(incomingUrl) }
                 var lastBrowserUrl by remember { mutableStateOf<String?>(null) }
+                var openTabSwitcherOnStart by remember { mutableStateOf(false) }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 val textStore = remember {
                     org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
@@ -145,6 +147,8 @@ class MainActivity : ComponentActivity() {
                 var homepageChoice by remember { mutableStateOf(textStore.homepage) }
                 val toolbarPrefs = remember { ToolbarPosition(applicationContext) }
                 var toolbarAtBottom by remember { mutableStateOf(toolbarPrefs.atBottom) }
+                val session = remember { AuthSessionStore(applicationContext) }
+                var authTick by remember { mutableIntStateOf(0) }
 
                 Surface {
                     val model = remember {
@@ -157,10 +161,13 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    val isSignedIn = remember(startUrl, authTick) { session.isSignedIn() }
+
                     val isInternalPage = startUrl != null && (
                         startUrl!!.startsWith("menu/") ||
                             startUrl!!.startsWith("settings") ||
                             startUrl!!.startsWith("browser/") ||
+                            startUrl!!.startsWith("tabs") ||
                             startUrl == "profile"
                         )
                     val isBrowserActive = onboarded && startUrl != null && !isInternalPage
@@ -183,6 +190,15 @@ class MainActivity : ComponentActivity() {
                         drawerContent = {
                             androidx.compose.material3.ModalDrawerSheet {
                                 MenuDrawer(
+                                    signedIn = isSignedIn,
+                                    onSignIn = {
+                                        startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL
+                                        scope.launch { pageDrawer.close() }
+                                    },
+                                    onManageAccount = {
+                                        startUrl = HttpIndoAccountClient.ACCOUNT_MANAGE_URL
+                                        scope.launch { pageDrawer.close() }
+                                    },
                                     onOpen = { route ->
                                         startUrl = route
                                         scope.launch { pageDrawer.close() }
@@ -350,7 +366,7 @@ class MainActivity : ComponentActivity() {
                         FindInPageActionScreen()
                     } else if (startUrl == "browser/menu/desktop") {
                         DesktopSiteActionScreen()
-                    } else if (startUrl == "settings/tabs") {
+                    } else if (startUrl == "tabs" || startUrl == "settings/tabs") {
                         val tabsStore = remember {
                             org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
                         }
@@ -410,9 +426,8 @@ class MainActivity : ComponentActivity() {
                     } else if (startUrl == "settings/sync") {
                         val sync = remember { SyncRepository(applicationContext) }
                         var result by remember { mutableStateOf("") }
-                        val session = remember { AuthSessionStore(applicationContext) }
                         SyncScreen(
-                            signedIn = remember(startUrl) { session.isSignedIn() },
+                            signedIn = isSignedIn,
                             lastResult = result,
                             onSync = {
                                 scope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -488,12 +503,13 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == "profile") {
-                        val session = remember { AuthSessionStore(applicationContext) }
                         ProfileScreen(
-                            signedIn = remember(startUrl) { session.isSignedIn() },
+                            signedIn = isSignedIn,
                             onSignIn = { startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL },
+                            onManageAccount = { startUrl = HttpIndoAccountClient.ACCOUNT_MANAGE_URL },
                             onSignOut = {
                                 session.signOut()
+                                authTick += 1
                                 startUrl = null
                             },
                         )
@@ -510,6 +526,15 @@ class MainActivity : ComponentActivity() {
                             drawerContent = {
                                 androidx.compose.material3.ModalDrawerSheet {
                                     MenuDrawer(
+                                        signedIn = isSignedIn,
+                                        onSignIn = {
+                                            startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL
+                                            scope.launch { drawerState.close() }
+                                        },
+                                        onManageAccount = {
+                                            startUrl = HttpIndoAccountClient.ACCOUNT_MANAGE_URL
+                                            scope.launch { drawerState.close() }
+                                        },
                                         onOpen = { route ->
                                             startUrl = route
                                             scope.launch { drawerState.close() }
@@ -522,7 +547,15 @@ class MainActivity : ComponentActivity() {
                                 appName = getString(R.string.app_name),
                                 tiles = homeModel.tiles,
                                 recent = homeModel.recent,
-                                onOpen = { url -> startUrl = url.ifBlank { "" } },
+                                tabCount = model.tabIds().size,
+                                onOpen = { url ->
+                                    openTabSwitcherOnStart = false
+                                    startUrl = url.ifBlank { "" }
+                                },
+                                onOpenTabs = {
+                                    openTabSwitcherOnStart = true
+                                    startUrl = lastBrowserUrl ?: ""
+                                },
                                 onLongPress = { tile ->
                                     homeModel.removeTile(tile.url)
                                     startUrl = null
@@ -542,6 +575,15 @@ class MainActivity : ComponentActivity() {
                             drawerContent = {
                                 androidx.compose.material3.ModalDrawerSheet {
                                     MenuDrawer(
+                                        signedIn = isSignedIn,
+                                        onSignIn = {
+                                            startUrl = HttpIndoAccountClient.ACCOUNT_PAGE_URL
+                                            scope.launch { browserDrawer.close() }
+                                        },
+                                        onManageAccount = {
+                                            startUrl = HttpIndoAccountClient.ACCOUNT_MANAGE_URL
+                                            scope.launch { browserDrawer.close() }
+                                        },
                                         onOpen = { route ->
                                             startUrl = route
                                             scope.launch { browserDrawer.close() }
@@ -554,8 +596,11 @@ class MainActivity : ComponentActivity() {
                             viewModel = model,
                             downloads = remember { DownloadsRepository(applicationContext) },
                             initialUrl = startUrl,
-                            focusBar = startUrl == "",
+                            initialShowCards = openTabSwitcherOnStart,
+                            onCardsShown = { openTabSwitcherOnStart = false },
+                            focusBar = startUrl == "" && !openTabSwitcherOnStart,
                             onGoHome = {
+                                openTabSwitcherOnStart = false
                                 lastBrowserUrl = null
                                 startUrl = null
                             },
