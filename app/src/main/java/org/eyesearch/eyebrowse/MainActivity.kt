@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
 
                     androidx.compose.material3.ModalNavigationDrawer(
                         drawerState = pageDrawer,
-                        gesturesEnabled = true,
+                        gesturesEnabled = false,
                         drawerContent = {
                             org.eyesearch.eyebrowse.home.menu.MenuPopup {
                                 MenuDrawer(
@@ -484,7 +484,7 @@ class MainActivity : ComponentActivity() {
 
                         androidx.compose.material3.ModalNavigationDrawer(
                             drawerState = drawerState,
-                            gesturesEnabled = true,
+                            gesturesEnabled = false,
                             drawerContent = {
                                 org.eyesearch.eyebrowse.home.menu.MenuPopup {
                                     MenuDrawer(
@@ -532,7 +532,7 @@ class MainActivity : ComponentActivity() {
                         )
                         androidx.compose.material3.ModalNavigationDrawer(
                             drawerState = browserDrawer,
-                            gesturesEnabled = true,
+                            gesturesEnabled = false,
                             drawerContent = {
                                 org.eyesearch.eyebrowse.home.menu.MenuPopup {
                                     MenuDrawer(
