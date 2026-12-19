@@ -121,14 +121,13 @@ fun BrowserScreen(
     val pages = remember { mutableMapOf<String, WebView>() }
     val tabPreviews = remember { mutableStateMapOf<String, Bitmap>() }
     val desktopModes = remember { mutableStateMapOf<String, Boolean>() }
-    var currentId by remember { mutableStateOf(viewModel.tabIds().first()) }
+    var currentId by remember { mutableStateOf(viewModel.currentTabId()) }
     var progress by remember { mutableIntStateOf(100) }
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var isEditingBar by remember { mutableStateOf(focusBar) }
     var failedUrl by remember { mutableStateOf<String?>(null) }
 
-    // In-page Find bar state
     var showFindBar by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
     var findMatchIndex by remember { mutableIntStateOf(0) }
@@ -192,13 +191,31 @@ fun BrowserScreen(
     }
 
     val webView = pages.getOrPut(currentId) {
-        newPage(firstUrl, desktopModes[currentId] == true)
+        val initialTabUrl = if (pages.isEmpty()) firstUrl else defaultNewTabUrl()
+        newPage(initialTabUrl, desktopModes[currentId] == true)
     }
     var bar by remember {
         mutableStateOf(AddressBarState(text = if (firstUrl == Constants.HOME) "" else firstUrl))
     }
     var tabCount by remember { mutableIntStateOf(viewModel.tabIds().size) }
     var showCards by remember { mutableStateOf(false) }
+
+    fun syncBarToTab(targetId: String) {
+        currentId = targetId
+        viewModel.selectTab(targetId)
+        failedUrl = null
+        BrowserCommands.isDesktopSite = desktopModes[targetId] == true
+        val targetWeb = pages.getOrPut(targetId) {
+            newPage(defaultNewTabUrl(), desktopModes[targetId] == true)
+        }
+        bar = bar.copy(
+            text = targetWeb.url.orEmpty().let {
+                if (it == "about:blank" || it == Constants.HOME) "" else it
+            },
+        )
+        canGoBack = targetWeb.canGoBack()
+        canGoForward = targetWeb.canGoForward()
+    }
 
     val suggestions = remember(bar.text, isEditingBar) {
         val query = bar.text.trim()
@@ -264,7 +281,7 @@ fun BrowserScreen(
         closeFindBar()
         failedUrl = null
         tabCount = viewModel.newTab(incognito = incognito)
-        val newId = viewModel.tabIds().last()
+        val newId = viewModel.currentTabId()
         desktopModes[newId] = false
         pages[newId] = newPage(targetUrl, desktop = false)
         currentId = newId
@@ -292,21 +309,12 @@ fun BrowserScreen(
 
     if (showCards) {
         TabCardsScreen(
-            normal = viewModel.normalItems().map { it.id to it.title },
-            incognito = viewModel.incognitoItems().map { it.id to it.title },
+            normal = viewModel.normalItems(),
+            incognito = viewModel.incognitoItems(),
+            activeTabId = currentId,
             previews = tabPreviews,
             onSelect = { id ->
-                currentId = id
-                failedUrl = null
-                val targetWeb = pages[id]
-                BrowserCommands.isDesktopSite = desktopModes[id] == true
-                bar = bar.copy(
-                    text = targetWeb?.url.orEmpty().let {
-                        if (it == "about:blank" || it == Constants.HOME) "" else it
-                    },
-                )
-                canGoBack = targetWeb?.canGoBack() == true
-                canGoForward = targetWeb?.canGoForward() == true
+                syncBarToTab(id)
                 showCards = false
             },
             onClose = { id ->
@@ -314,18 +322,27 @@ fun BrowserScreen(
                 tabPreviews.remove(id)
                 desktopModes.remove(id)
                 tabCount = viewModel.closeTab(id)
-                currentId = viewModel.tabIds().first()
-                failedUrl = null
-                BrowserCommands.isDesktopSite = desktopModes[currentId] == true
-                val activeWeb = pages[currentId]
-                bar = bar.copy(
-                    text = activeWeb?.url.orEmpty().let {
-                        if (it == "about:blank" || it == Constants.HOME) "" else it
-                    },
-                )
-                canGoBack = activeWeb?.canGoBack() == true
-                canGoForward = activeWeb?.canGoForward() == true
+                syncBarToTab(viewModel.currentTabId())
                 if (viewModel.incognitoIds().isEmpty()) IncognitoSession.clear(context)
+            },
+            onCloseAllNormal = {
+                viewModel.normalIds().forEach { id ->
+                    pages.remove(id)?.destroy()
+                    tabPreviews.remove(id)
+                    desktopModes.remove(id)
+                }
+                tabCount = viewModel.closeAllTabs(incognito = false)
+                syncBarToTab(viewModel.currentTabId())
+            },
+            onCloseAllIncognito = {
+                viewModel.incognitoIds().forEach { id ->
+                    pages.remove(id)?.destroy()
+                    tabPreviews.remove(id)
+                    desktopModes.remove(id)
+                }
+                tabCount = viewModel.closeAllTabs(incognito = true)
+                IncognitoSession.clear(context)
+                syncBarToTab(viewModel.currentTabId())
             },
             onNewNormal = {
                 openUrlInNewTab(defaultNewTabUrl(), incognito = false)
@@ -503,6 +520,7 @@ fun BrowserScreen(
                     webView = webView,
                     modifier = Modifier.fillMaxSize(),
                     onTitle = { title ->
+                        viewModel.selectTab(currentId)
                         viewModel.onNavigated(webView.url.orEmpty(), title)
                         canGoBack = webView.canGoBack()
                         canGoForward = webView.canGoForward()

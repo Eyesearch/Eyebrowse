@@ -15,7 +15,6 @@ class BrowserViewModel(
     private val searchTemplate: () -> String = { Constants.SEARCH_TEMPLATE },
 ) : ViewModel() {
 
-    // observable, so a screen that reads it redraws when it changes
     var state by androidx.compose.runtime.mutableStateOf(BrowserState())
         private set
 
@@ -24,9 +23,9 @@ class BrowserViewModel(
     }
 
     fun onNavigated(url: String, title: String) {
-        tabs.rename(tabs.current().id, title, url)
-        // the tab decides: an incognito tab writes nothing, a normal one writes as usual
-        if (!tabs.current().incognito) {
+        val active = tabs.current()
+        tabs.rename(active.id, title, url)
+        if (!active.incognito) {
             history?.record(title, url)
         }
         state = state.copy(
@@ -38,6 +37,12 @@ class BrowserViewModel(
 
     /** The engine chosen in settings answers here, not a constant. */
     fun resolve(input: String): String? = AddressParser.toUrl(input, searchTemplate())
+
+    fun selectTab(id: String) {
+        tabs.select(id)
+    }
+
+    fun currentTabId(): String = tabs.current().id
 
     fun newTab(incognito: Boolean = false): Int {
         tabs.open(incognito)
@@ -51,14 +56,32 @@ class BrowserViewModel(
         return tabs.all().size
     }
 
-    data class TabItem(val id: String, val title: String)
+    fun closeAllTabs(incognito: Boolean): Int {
+        tabs.closeAll(incognito)
+        state = state.copy(tabCount = tabs.all().size)
+        return tabs.all().size
+    }
+
+    data class TabItem(
+        val id: String,
+        val title: String,
+        val url: String = "",
+    )
 
     fun normalItems(): List<TabItem> = tabs.normal().map {
-        TabItem(it.id, it.title.ifBlank { it.url.ifBlank { "New tab" } })
+        TabItem(
+            id = it.id,
+            title = it.title.ifBlank { it.url.ifBlank { "New tab" } },
+            url = it.url,
+        )
     }
 
     fun incognitoItems(): List<TabItem> = tabs.incognito().map {
-        TabItem(it.id, it.title.ifBlank { it.url.ifBlank { "Incognito" } })
+        TabItem(
+            id = it.id,
+            title = it.title.ifBlank { it.url.ifBlank { "Incognito" } },
+            url = it.url,
+        )
     }
 
     fun tabIds(): List<String> = tabs.all().map { it.id }

@@ -13,6 +13,7 @@ import org.json.JSONObject
 class TabsRepository(private val context: Context? = null) {
 
     private val tabs = mutableListOf<TabRecord>()
+    private var activeId: String
 
     init {
         val restored = load()
@@ -21,6 +22,7 @@ class TabsRepository(private val context: Context? = null) {
         } else {
             tabs.addAll(restored)
         }
+        activeId = tabs.last().id
     }
 
     fun all(): List<TabRecord> = tabs.toList()
@@ -29,19 +31,44 @@ class TabsRepository(private val context: Context? = null) {
 
     fun incognito(): List<TabRecord> = tabs.filter { it.incognito }
 
-    fun current(): TabRecord = tabs.last()
+    fun current(): TabRecord = tabs.firstOrNull { it.id == activeId } ?: tabs.last()
+
+    fun select(id: String) {
+        if (tabs.any { it.id == id }) {
+            activeId = id
+        }
+    }
 
     fun open(incognito: Boolean = false): TabRecord {
         val tab = TabRecord(incognito = incognito)
         tabs.add(tab)
+        activeId = tab.id
         save()
         return tab
     }
 
     fun close(id: String) {
+        val closingIndex = tabs.indexOfFirst { it.id == id }
         tabs.removeAll { it.id == id }
         if (tabs.isEmpty()) {
-            tabs.add(TabRecord())
+            val fresh = TabRecord()
+            tabs.add(fresh)
+            activeId = fresh.id
+        } else if (activeId == id) {
+            val nextIndex = (closingIndex - 1).coerceIn(0, tabs.lastIndex)
+            activeId = tabs[nextIndex].id
+        }
+        save()
+    }
+
+    fun closeAll(incognito: Boolean) {
+        tabs.removeAll { it.incognito == incognito }
+        if (tabs.isEmpty()) {
+            val fresh = TabRecord()
+            tabs.add(fresh)
+            activeId = fresh.id
+        } else if (tabs.none { it.id == activeId }) {
+            activeId = tabs.last().id
         }
         save()
     }
@@ -56,7 +83,6 @@ class TabsRepository(private val context: Context? = null) {
 
     private fun save() {
         val store = context ?: return
-        // a person who asked for tabs not to be kept must not find them kept
         val keep = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(store).keepTabs
         if (!keep) {
             store.getSharedPreferences("tabs", Context.MODE_PRIVATE).edit().remove("list").apply()
