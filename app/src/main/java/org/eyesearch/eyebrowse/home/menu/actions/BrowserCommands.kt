@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.browser.menu
+package org.eyesearch.eyebrowse.home.menu.actions
 
 /**
  * The bridge between a menu row and the page on screen.

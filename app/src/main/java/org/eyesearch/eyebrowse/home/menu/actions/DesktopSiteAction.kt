@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.browser.menu
+package org.eyesearch.eyebrowse.home.menu.actions
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

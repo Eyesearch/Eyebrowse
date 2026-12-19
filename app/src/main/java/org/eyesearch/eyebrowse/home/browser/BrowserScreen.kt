@@ -58,9 +58,9 @@ import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.core.util.Constants
 import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
-import org.eyesearch.eyebrowse.home.browser.addressbar.AddressBar
-import org.eyesearch.eyebrowse.home.browser.addressbar.AddressBarState
-import org.eyesearch.eyebrowse.home.browser.menu.BrowserCommands
+import org.eyesearch.eyebrowse.home.addressbar.AddressBar
+import org.eyesearch.eyebrowse.home.addressbar.AddressBarState
+import org.eyesearch.eyebrowse.home.menu.actions.BrowserCommands
 import org.eyesearch.eyebrowse.home.browser.page.PageHost
 import org.eyesearch.eyebrowse.home.browser.page.PageSettings
 import org.eyesearch.eyebrowse.home.browser.tabs.TabCardsScreen

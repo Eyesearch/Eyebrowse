@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.browser.addressbar
+package org.eyesearch.eyebrowse.home.addressbar
 
 /** What the address bar shows, and whether it is being edited. */
 data class AddressBarState(

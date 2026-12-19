@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.browser.menu
+package org.eyesearch.eyebrowse.home.menu.actions
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -13,20 +13,20 @@ import androidx.compose.ui.unit.dp
 import org.eyesearch.eyebrowse.branding.Colours
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome
 
-/** Load the page again. */
+/** Send the address to another app. */
 @Composable
-fun RefreshActionScreen() = AppPageChrome(
-    title = "Refresh",
-    body = "Load the page again.",
+fun ShareActionScreen() = AppPageChrome(
+    title = "Share",
+    body = "Send the address to another app.",
 ) {
     var note by remember { mutableStateOf("") }
     Button(
         onClick = {
-            note = if (BrowserCommands.refresh()) "Done." else "No page to refresh."
+            note = if (BrowserCommands.share()) "Done." else "No address to share."
         },
         modifier = Modifier.padding(top = 16.dp),
     ) {
-        Text("Refresh", color = Colours.Ink)
+        Text("Share", color = Colours.Ink)
     }
     if (note.isNotBlank()) {
         Text(text = note, color = Colours.Ink, modifier = Modifier.padding(top = 8.dp))
