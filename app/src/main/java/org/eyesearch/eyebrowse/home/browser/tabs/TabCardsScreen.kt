@@ -67,10 +67,8 @@ fun TabCardsScreen(
     onCloseAllIncognito: () -> Unit = {},
     onNewNormal: () -> Unit,
     onNewIncognito: () -> Unit,
-    onDone: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    var grid by remember { mutableStateOf(true) }
     val initialMode = remember(activeTabId, incognito) {
         if (incognito.any { it.id == activeTabId }) 1 else 0
     }
@@ -117,14 +115,12 @@ fun TabCardsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.align(Alignment.CenterStart),
             ) {
-                TextButton(
-                    onClick = onDone,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = "Done",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontWeight = FontWeight.SemiBold,
+                IconButton(onClick = onNewNormal) {
+                    Icon(
+                        imageVector = Icons.Rounded.Home,
+                        contentDescription = "Home",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -141,18 +137,32 @@ fun TabCardsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.align(Alignment.CenterEnd),
             ) {
-                TabGridSwitch(grid = grid, onToggle = { grid = it })
-                IconButton(
-                    onClick = {
-                        if (selectedMode == 1) onNewIncognito() else onNewNormal()
-                    },
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.5.dp,
+                        MaterialTheme.colorScheme.onBackground,
+                    ),
+                    modifier = Modifier.padding(end = 8.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = if (selectedMode == 1) "New incognito tab" else "New tab",
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(26.dp),
-                    )
+                    IconButton(
+                        onClick = {
+                            if (selectedMode == 1) onNewIncognito() else onNewNormal()
+                        },
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = if (selectedMode == 1) {
+                                "New incognito tab"
+                            } else {
+                                "New tab"
+                            },
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }

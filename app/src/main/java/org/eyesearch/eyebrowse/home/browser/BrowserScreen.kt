@@ -372,7 +372,6 @@ fun BrowserScreen(
                 openUrlInNewTab(defaultNewTabUrl(), incognito = true)
                 showCards = false
             },
-            onDone = { showCards = false },
         )
         return
     }
