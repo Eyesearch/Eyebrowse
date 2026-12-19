@@ -340,8 +340,6 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
-                            },
-                        )
                     } else if (startUrl == "settings/language") {
                         LanguageScreen()
                     } else if (startUrl == "settings/accessibility") {
