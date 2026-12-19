@@ -83,7 +83,7 @@ class TabsRepository(private val context: Context? = null) {
 
     private fun save() {
         val store = context ?: return
-        val keep = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(store).keepTabs
+        val keep = org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore(store).keepTabs
         if (!keep) {
             store.getSharedPreferences("tabs", Context.MODE_PRIVATE).edit().remove("list").apply()
             return

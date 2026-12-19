@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.eyesearch.eyebrowse.branding.Colours
-import org.eyesearch.eyebrowse.home.settings.theme.ThemePreferences
+import org.eyesearch.eyebrowse.home.menu.settings.theme.ThemePreferences
 
 /**
  * Shows why the app stopped, on the phone, with theme support, Copy error, and Restart actions.

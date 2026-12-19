@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import org.eyesearch.eyebrowse.home.browser.BrowserScreen
 import org.eyesearch.eyebrowse.home.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.home.browser.tabs.TabsRepository
-import org.eyesearch.eyebrowse.home.settings.homepage.HomepageScreen
+import org.eyesearch.eyebrowse.home.menu.settings.homepage.HomepageScreen
 import org.eyesearch.eyebrowse.home.menu.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
 import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository as HistoryRepo
@@ -36,11 +36,11 @@ import org.eyesearch.eyebrowse.core.search.SearchEngines
 import org.eyesearch.eyebrowse.profile.auth.AuthSessionStore
 import org.eyesearch.eyebrowse.profile.ProfileScreen
 import org.eyesearch.eyebrowse.profile.auth.HttpIndoAccountClient
-import org.eyesearch.eyebrowse.home.settings.SettingsScreen
-import org.eyesearch.eyebrowse.home.settings.defaultbrowser.DefaultBrowserScreen
-import org.eyesearch.eyebrowse.home.settings.notifications.NotificationsScreen
-import org.eyesearch.eyebrowse.home.settings.sync.SyncRepository
-import org.eyesearch.eyebrowse.home.settings.sync.SyncScreen
+import org.eyesearch.eyebrowse.home.menu.settings.SettingsScreen
+import org.eyesearch.eyebrowse.home.menu.settings.defaultbrowser.DefaultBrowserScreen
+import org.eyesearch.eyebrowse.home.menu.settings.notifications.NotificationsScreen
+import org.eyesearch.eyebrowse.home.menu.settings.sync.SyncRepository
+import org.eyesearch.eyebrowse.home.menu.settings.sync.SyncScreen
 import org.eyesearch.eyebrowse.home.menu.actions.BackActionScreen
 import org.eyesearch.eyebrowse.home.menu.actions.BrowserMenuScreen
 import org.eyesearch.eyebrowse.home.menu.actions.DesktopSiteActionScreen
@@ -48,18 +48,18 @@ import org.eyesearch.eyebrowse.home.menu.actions.FindInPageActionScreen
 import org.eyesearch.eyebrowse.home.menu.actions.ForwardActionScreen
 import org.eyesearch.eyebrowse.home.menu.actions.RefreshActionScreen
 import org.eyesearch.eyebrowse.home.menu.actions.ShareActionScreen
-import org.eyesearch.eyebrowse.home.settings.language.LanguageScreen
-import org.eyesearch.eyebrowse.home.settings.accessibility.AccessibilityScreen
-import org.eyesearch.eyebrowse.home.settings.httpsonly.HttpsOnlyScreen
-import org.eyesearch.eyebrowse.home.settings.permissions.SitePermissionsScreen
-import org.eyesearch.eyebrowse.home.settings.deleteonquit.DeleteOnQuitScreen
-import org.eyesearch.eyebrowse.home.settings.tracking.TrackingProtectionScreen
-import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarPosition
-import org.eyesearch.eyebrowse.home.settings.toolbar.ToolbarScreen
-import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineScreen
-import org.eyesearch.eyebrowse.home.settings.theme.ThemePreferences
-import org.eyesearch.eyebrowse.home.settings.theme.ThemeScreen
-import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineStore
+import org.eyesearch.eyebrowse.home.menu.settings.language.LanguageScreen
+import org.eyesearch.eyebrowse.home.menu.settings.accessibility.AccessibilityScreen
+import org.eyesearch.eyebrowse.home.menu.settings.httpsonly.HttpsOnlyScreen
+import org.eyesearch.eyebrowse.home.menu.settings.permissions.SitePermissionsScreen
+import org.eyesearch.eyebrowse.home.menu.settings.deleteonquit.DeleteOnQuitScreen
+import org.eyesearch.eyebrowse.home.menu.settings.tracking.TrackingProtectionScreen
+import org.eyesearch.eyebrowse.home.menu.settings.toolbar.ToolbarPosition
+import org.eyesearch.eyebrowse.home.menu.settings.toolbar.ToolbarScreen
+import org.eyesearch.eyebrowse.home.menu.settings.searchengine.SearchEngineScreen
+import org.eyesearch.eyebrowse.home.menu.settings.theme.ThemePreferences
+import org.eyesearch.eyebrowse.home.menu.settings.theme.ThemeScreen
+import org.eyesearch.eyebrowse.home.menu.settings.searchengine.SearchEngineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        val store = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+        val store = org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore(applicationContext)
         if (isFinishing && store.deleteOnQuit) {
             org.eyesearch.eyebrowse.home.menu.history.HistoryRepository(applicationContext).clear()
             org.eyesearch.eyebrowse.home.browser.IncognitoSession.clear(applicationContext)
@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
                 var openTabSwitcherOnStart by remember { mutableStateOf(false) }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 val textStore = remember {
-                    org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+                    org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore(applicationContext)
                 }
                 var homepageChoice by remember { mutableStateOf(textStore.homepage) }
                 val toolbarPrefs = remember { ToolbarPosition(applicationContext) }
@@ -371,7 +371,7 @@ class MainActivity : ComponentActivity() {
                         AccessibilityScreen()
                     } else if (startUrl == "settings/https-only") {
                         val httpsStore = remember {
-                            org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+                            org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore(applicationContext)
                         }
                         var httpsOnly by remember { mutableStateOf(httpsStore.httpsOnly) }
                         HttpsOnlyScreen(
@@ -390,7 +390,7 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings/delete-on-quit") {
                         val quitStore = remember {
-                            org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
+                            org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore(applicationContext)
                         }
                         var deleteOnQuit by remember { mutableStateOf(quitStore.deleteOnQuit) }
                         DeleteOnQuitScreen(
@@ -401,7 +401,7 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else if (startUrl == "settings/tracking") {
-                        val settingsStore = remember { org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext) }
+                        val settingsStore = remember { org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore(applicationContext) }
                         var tracking by remember { mutableStateOf(settingsStore.trackingProtection) }
                         TrackingProtectionScreen(
                             on = tracking,

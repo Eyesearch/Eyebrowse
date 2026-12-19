@@ -68,8 +68,8 @@ import org.eyesearch.eyebrowse.home.browser.tabs.TabsStrip
 import org.eyesearch.eyebrowse.home.menu.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
-import org.eyesearch.eyebrowse.home.settings.core.SettingsStore
-import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineStore
+import org.eyesearch.eyebrowse.home.menu.settings.core.SettingsStore
+import org.eyesearch.eyebrowse.home.menu.settings.searchengine.SearchEngineStore
 
 private const val DESKTOP_USER_AGENT =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
