@@ -270,13 +270,13 @@ class MainActivity : ComponentActivity() {
                             onOpen = { url -> startUrl = url },
                         )
                     } else if (startUrl == "menu/downloads") {
+                        val dlRepo = remember { DownloadsRepository(applicationContext) }
                         MenuDownloadsScreen(
                             items = remember(startUrl) {
-                                org.eyesearch.eyebrowse.home.downloads.DownloadsRepository(applicationContext)
-                                    .all()
-                                    .map { "${it.name}\n${it.url}" }
+                                dlRepo.all().map { "${it.name}\n${it.url}" }
                             },
                             onOpen = { url -> startUrl = url },
+                            onOpenFolder = { dlRepo.openSystemDownloads() },
                         )
                     } else if (startUrl == "menu/externals") {
                         val externals = remember { ExternalsRepository(applicationContext) }

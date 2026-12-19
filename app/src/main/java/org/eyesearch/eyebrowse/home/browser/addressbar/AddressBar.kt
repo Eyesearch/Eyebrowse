@@ -1,6 +1,5 @@
 package org.eyesearch.eyebrowse.home.browser.addressbar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,7 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -41,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import org.eyesearch.eyebrowse.branding.Colours
 import java.net.URI
 
-/** Smart pill-shaped browser omnibox showing domain when resting and full URL when focused. */
+/** Smart pill-shaped browser omnibox showing domain when resting and full URL when focused, with Incognito indicator. */
 @Composable
 fun AddressBar(
     state: AddressBarState,
@@ -49,11 +47,13 @@ fun AddressBar(
     onGo: (String) -> Unit,
     focusNow: Boolean = false,
     isLoading: Boolean = false,
+    isIncognito: Boolean = false,
     onRefresh: () -> Unit = {},
     onStop: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     var fieldValue by remember(state.text) {
         mutableStateOf(
@@ -85,7 +85,11 @@ fun AddressBar(
 
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = if (isIncognito) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
@@ -97,7 +101,13 @@ fun AddressBar(
                 .fillMaxWidth()
                 .padding(start = 14.dp, end = 4.dp),
         ) {
-            if (state.text.isNotBlank() && !focused) {
+            if (isIncognito) {
+                Text(
+                    text = "\uD83D\uDD75",
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(end = 6.dp),
+                )
+            } else if (state.text.isNotBlank() && !focused) {
                 Text(
                     text = if (isHttps) "\uD83D\uDD12" else "\u24D8",
                     fontSize = 13.sp,
@@ -133,6 +143,7 @@ fun AddressBar(
                     keyboardActions = KeyboardActions(
                         onGo = {
                             focused = false
+                            focusManager.clearFocus()
                             onGo(fieldValue.text)
                         },
                     ),
@@ -152,7 +163,7 @@ fun AddressBar(
                 if (!focused) {
                     if (state.text.isBlank()) {
                         Text(
-                            text = "Search or enter address",
+                            text = if (isIncognito) "Search privately..." else "Search or enter address",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 15.sp,
                             maxLines = 1,

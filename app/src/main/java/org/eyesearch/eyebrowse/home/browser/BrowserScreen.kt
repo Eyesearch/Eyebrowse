@@ -127,11 +127,16 @@ fun BrowserScreen(
     var canGoForward by remember { mutableStateOf(false) }
     var isEditingBar by remember { mutableStateOf(focusBar) }
     var failedUrl by remember { mutableStateOf<String?>(null) }
+    var bookmarkTick by remember { mutableIntStateOf(0) }
 
     var showFindBar by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
     var findMatchIndex by remember { mutableIntStateOf(0) }
     var findMatchTotal by remember { mutableIntStateOf(0) }
+
+    val isCurrentIncognito = remember(currentId) {
+        viewModel.incognitoIds().contains(currentId)
+    }
 
     fun applyDesktopMode(wv: WebView, enabled: Boolean) {
         wv.settings.userAgentString = if (enabled) DESKTOP_USER_AGENT else null
@@ -154,13 +159,17 @@ fun BrowserScreen(
         }
     }
 
-    fun triggerDownload(downloadUrl: String, contentDisposition: String? = null) {
+    fun triggerDownload(
+        downloadUrl: String,
+        contentDisposition: String? = null,
+        mimeType: String? = null,
+    ) {
         val name = contentDisposition
             ?.substringAfter("filename=", "")
             ?.trim('"')
             .orEmpty()
             .ifBlank { downloadUrl.substringAfterLast('/').substringBefore('?').ifBlank { "download" } }
-        val started = downloads?.start(downloadUrl, name) ?: false
+        val started = downloads?.start(downloadUrl, name, mimeType) ?: false
         if (!started) {
             Toast.makeText(context, "That download could not be started", Toast.LENGTH_SHORT).show()
         } else {
@@ -184,8 +193,8 @@ fun BrowserScreen(
                 findMatchIndex = if (numberOfMatches > 0) activeMatchOrdinal + 1 else 0
             }
         }
-        setDownloadListener { downloadUrl, _, contentDisposition, _, _ ->
-            triggerDownload(downloadUrl, contentDisposition)
+        setDownloadListener { downloadUrl, _, contentDisposition, mimeType, _ ->
+            triggerDownload(downloadUrl, contentDisposition, mimeType)
         }
         loadUrl(url)
     }
@@ -215,6 +224,7 @@ fun BrowserScreen(
         )
         canGoBack = targetWeb.canGoBack()
         canGoForward = targetWeb.canGoForward()
+        bookmarkTick += 1
     }
 
     val suggestions = remember(bar.text, isEditingBar) {
@@ -290,6 +300,7 @@ fun BrowserScreen(
         canGoBack = false
         canGoForward = false
         isEditingBar = false
+        bookmarkTick += 1
     }
 
     BackHandler(enabled = true) {
@@ -440,6 +451,9 @@ fun BrowserScreen(
     }
 
     val isLoading = progress in 1..99
+    val currentBookmarked = remember(bar.text, bookmarkTick) {
+        isBookmarked(webView.url.orEmpty().ifBlank { bar.text })
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         val go: (String) -> Unit = { input ->
@@ -468,6 +482,7 @@ fun BrowserScreen(
                 onOpenMenu = onOpenMenu,
                 focusBar = focusBar,
                 isLoading = isLoading,
+                isIncognito = isCurrentIncognito,
                 onRefresh = {
                     failedUrl = null
                     webView.reload()
@@ -524,6 +539,7 @@ fun BrowserScreen(
                         viewModel.onNavigated(webView.url.orEmpty(), title)
                         canGoBack = webView.canGoBack()
                         canGoForward = webView.canGoForward()
+                        bookmarkTick += 1
                     },
                     onProgress = { pct ->
                         progress = pct
@@ -544,11 +560,11 @@ fun BrowserScreen(
                         failedUrl = badUrl
                     },
                     onUrl = { url ->
-                        if (!isEditingBar) {
-                            bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
-                        }
+                        isEditingBar = false
+                        bar = bar.copy(text = if (url == Constants.HOME || url == "about:blank") "" else url)
                         canGoBack = webView.canGoBack()
                         canGoForward = webView.canGoForward()
+                        bookmarkTick += 1
                     },
                 )
             }
@@ -611,6 +627,7 @@ fun BrowserScreen(
                 onOpenMenu = onOpenMenu,
                 focusBar = focusBar,
                 isLoading = isLoading,
+                isIncognito = isCurrentIncognito,
                 onRefresh = {
                     failedUrl = null
                     webView.reload()
@@ -650,8 +667,9 @@ fun BrowserScreen(
             onBookmark = {
                 val url = webView.url.orEmpty()
                 onToggleBookmark(webView.title.orEmpty(), url)
+                bookmarkTick += 1
             },
-            isBookmarked = isBookmarked(webView.url.orEmpty()),
+            isBookmarked = currentBookmarked,
         )
     }
 }
@@ -846,6 +864,7 @@ private fun BrowserToolbar(
     onOpenMenu: () -> Unit,
     focusBar: Boolean = false,
     isLoading: Boolean = false,
+    isIncognito: Boolean = false,
     onRefresh: () -> Unit = {},
     onStop: () -> Unit = {},
 ) {
@@ -862,6 +881,7 @@ private fun BrowserToolbar(
             onGo = onGo,
             focusNow = focusBar,
             isLoading = isLoading,
+            isIncognito = isIncognito,
             onRefresh = onRefresh,
             onStop = onStop,
             modifier = Modifier.weight(1f),

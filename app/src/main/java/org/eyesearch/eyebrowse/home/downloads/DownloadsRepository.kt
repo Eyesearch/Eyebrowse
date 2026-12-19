@@ -2,15 +2,18 @@ package org.eyesearch.eyebrowse.home.downloads
 
 import android.app.DownloadManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Environment
+import android.webkit.MimeTypeMap
+import android.webkit.URLUtil
 import org.eyesearch.eyebrowse.core.storage.DownloadsStore
 
 /**
  * Who owns downloads: this.
  *
- * The phone's own download manager does the work, because it survives the app being closed and it
- * puts the file where the person can find it. We only remember what was asked for.
+ * Safely handles http/https links, strips query tokens from filenames, preserves extensions,
+ * avoids DownloadManager collisions, and opens system Downloads cleanly on Android 10+.
  */
 class DownloadsRepository(context: Context) {
 
@@ -19,40 +22,64 @@ class DownloadsRepository(context: Context) {
 
     fun all(): List<DownloadsStore.Item> = store.all()
 
-    /** Starts a download and remembers it. Returns false when the phone refused it. */
-    fun start(url: String, name: String): Boolean {
-        if (url.isBlank()) {
+    /** Starts a download and remembers it. Returns false when unsupported or refused. */
+    fun start(url: String, name: String, mimeType: String? = null): Boolean {
+        val cleanUrl = url.trim()
+        if (!cleanUrl.startsWith("http://", ignoreCase = true) &&
+            !cleanUrl.startsWith("https://", ignoreCase = true)
+        ) {
             return false
         }
-        val wanted = name.ifBlank { url.substringAfterLast('/').ifBlank { "download" } }
-        // two files with the same name made the second download fail silently in DownloadManager
-        val safeName = uniqueName(wanted)
+
+        val guessed = URLUtil.guessFileName(cleanUrl, null, mimeType)
+        val rawWanted = name
+            .substringBefore('?')
+            .trim()
+            .ifBlank { guessed }
+            .let { candidate ->
+                if (candidate.contains('.')) candidate
+                else {
+                    val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)
+                    if (!ext.isNullOrBlank()) "$candidate.$ext" else candidate
+                }
+            }
+        val safeName = uniqueName(rawWanted)
+
         return runCatching {
-            val request = DownloadManager.Request(Uri.parse(url)).apply {
+            val request = DownloadManager.Request(Uri.parse(cleanUrl)).apply {
                 setTitle(safeName)
+                setDescription("Downloading via Eyebrowse")
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
+                if (!mimeType.isNullOrBlank()) {
+                    setMimeType(mimeType)
+                }
             }
             val manager = app.getSystemService(DownloadManager::class.java)
             val id = manager.enqueue(request)
-            store.add(
-                DownloadsStore.Item(
-                    name = safeName,
-                    url = url,
-                    path = "downloads/$safeName",
-                    at = System.currentTimeMillis(),
-                ),
-            )
-            id != -1L
+            if (id != -1L) {
+                store.add(
+                    DownloadsStore.Item(
+                        name = safeName,
+                        url = cleanUrl,
+                        path = "downloads/$safeName",
+                        at = System.currentTimeMillis(),
+                    ),
+                )
+                true
+            } else {
+                false
+            }
         }.getOrDefault(false)
     }
 
-    /**
-     * A name the phone does not already have.
-     *
-     * DownloadManager refuses a destination that exists, and the person sees nothing happen. Two
-     * files called invoice.pdf is normal, so the second becomes invoice (1).pdf.
-     */
+    fun openSystemDownloads() {
+        val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { app.startActivity(intent) }
+    }
+
     private fun uniqueName(wanted: String): String {
         val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         var candidate = wanted
