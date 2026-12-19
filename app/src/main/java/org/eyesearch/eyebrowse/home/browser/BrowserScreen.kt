@@ -353,6 +353,9 @@ fun BrowserScreen(
                 }
                 tabCount = viewModel.closeAllTabs(incognito = false)
                 syncBarToTab(viewModel.currentTabId())
+                // closing everything means leaving the browser, not landing on a fresh blank tab
+                showCards = false
+                onGoHome()
             },
             onCloseAllIncognito = {
                 viewModel.incognitoIds().forEach { id ->
@@ -371,6 +374,10 @@ fun BrowserScreen(
             onNewIncognito = {
                 openUrlInNewTab(defaultNewTabUrl(), incognito = true)
                 showCards = false
+            },
+            onGoHome = {
+                showCards = false
+                onGoHome()
             },
         )
         return

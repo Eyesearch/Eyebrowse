@@ -65,6 +65,7 @@ fun TabCardsScreen(
     onSelect: (String) -> Unit,
     onClose: (String) -> Unit,
     onCloseAllNormal: () -> Unit = {},
+    onGoHome: () -> Unit = {},
     onCloseAllIncognito: () -> Unit = {},
     onNewNormal: () -> Unit,
     onNewIncognito: () -> Unit,
@@ -116,7 +117,7 @@ fun TabCardsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.align(Alignment.CenterStart),
             ) {
-                IconButton(onClick = onNewNormal) {
+                IconButton(onClick = onGoHome) {
                     Icon(
                         imageVector = Icons.Rounded.Home,
                         contentDescription = "Home",
