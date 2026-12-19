@@ -41,13 +41,6 @@ import org.eyesearch.eyebrowse.home.menu.settings.defaultbrowser.DefaultBrowserS
 import org.eyesearch.eyebrowse.home.menu.settings.notifications.NotificationsScreen
 import org.eyesearch.eyebrowse.home.menu.settings.sync.SyncRepository
 import org.eyesearch.eyebrowse.home.menu.settings.sync.SyncScreen
-import org.eyesearch.eyebrowse.home.menu.actions.BackActionScreen
-import org.eyesearch.eyebrowse.home.menu.actions.BrowserMenuScreen
-import org.eyesearch.eyebrowse.home.menu.actions.DesktopSiteActionScreen
-import org.eyesearch.eyebrowse.home.menu.actions.FindInPageActionScreen
-import org.eyesearch.eyebrowse.home.menu.actions.ForwardActionScreen
-import org.eyesearch.eyebrowse.home.menu.actions.RefreshActionScreen
-import org.eyesearch.eyebrowse.home.menu.actions.ShareActionScreen
 import org.eyesearch.eyebrowse.home.menu.settings.language.LanguageScreen
 import org.eyesearch.eyebrowse.home.menu.settings.accessibility.AccessibilityScreen
 import org.eyesearch.eyebrowse.home.menu.settings.httpsonly.HttpsOnlyScreen
@@ -347,24 +340,8 @@ class MainActivity : ComponentActivity() {
                         )
                     } else if (startUrl == "settings") {
                         SettingsScreen(onOpen = { route -> startUrl = route })
-                    } else if (startUrl == "browser/menu") {
-                        BrowserMenuScreen(
-                            onReturnToPage = {
-                                startUrl = lastBrowserUrl ?: ""
                             },
                         )
-                    } else if (startUrl == "browser/menu/back") {
-                        BackActionScreen()
-                    } else if (startUrl == "browser/menu/forward") {
-                        ForwardActionScreen()
-                    } else if (startUrl == "browser/menu/refresh") {
-                        RefreshActionScreen()
-                    } else if (startUrl == "browser/menu/share") {
-                        ShareActionScreen()
-                    } else if (startUrl == "browser/menu/find") {
-                        FindInPageActionScreen()
-                    } else if (startUrl == "browser/menu/desktop") {
-                        DesktopSiteActionScreen()
                     } else if (startUrl == "settings/language") {
                         LanguageScreen()
                     } else if (startUrl == "settings/accessibility") {

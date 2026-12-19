@@ -20,6 +20,18 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -51,7 +63,7 @@ fun MenuDrawer(
         }
 
         items(PAGES) { page ->
-            ListRow(label = page.title, onClick = { onOpen(page.route) })
+            ListRow(label = page.title, icon = page.icon, onClick = { onOpen(page.route) })
         }
     }
 }
@@ -150,19 +162,18 @@ private fun ProfileCircle() {
     }
 }
 
-data class MenuPage(val title: String, val route: String)
+data class MenuPage(val title: String, val route: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 val PAGES = listOf(
-    MenuPage("Page", "browser/menu"),
-    MenuPage("Favorites", "menu/favorites"),
-    MenuPage("History", "menu/history"),
-    MenuPage("Downloads", "menu/downloads"),
-    MenuPage("Externals", "menu/externals"),
-    MenuPage("Privacy", "menu/privacy"),
-    MenuPage("Security", "menu/security"),
-    MenuPage("Data", "menu/data"),
-    MenuPage("About", "menu/about"),
-    MenuPage("Contact", "menu/contact"),
-    MenuPage("Legal", "menu/legal"),
-    MenuPage("Settings", "settings"),
+    MenuPage("Favorites", "menu/favorites", Icons.Rounded.Star),
+    MenuPage("History", "menu/history", Icons.Rounded.DateRange),
+    MenuPage("Downloads", "menu/downloads", Icons.Rounded.KeyboardArrowDown),
+    MenuPage("Externals", "menu/externals", Icons.Rounded.Share),
+    MenuPage("Privacy", "menu/privacy", Icons.Rounded.Lock),
+    MenuPage("Security", "menu/security", Icons.Rounded.CheckCircle),
+    MenuPage("Data", "menu/data", Icons.Rounded.Delete),
+    MenuPage("About", "menu/about", Icons.Rounded.Info),
+    MenuPage("Contact", "menu/contact", Icons.Rounded.Email),
+    MenuPage("Legal", "menu/legal", Icons.Rounded.Warning),
+    MenuPage("Settings", "settings", Icons.Rounded.Settings),
 )
