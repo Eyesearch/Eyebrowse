@@ -3,7 +3,7 @@ package org.eyesearch.eyebrowse.home.browser
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import org.eyesearch.eyebrowse.home.history.HistoryRepository
+import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository
 import org.eyesearch.eyebrowse.home.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.core.address.AddressParser
 import org.eyesearch.eyebrowse.core.util.Constants

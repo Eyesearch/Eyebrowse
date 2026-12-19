@@ -11,9 +11,9 @@ import org.eyesearch.eyebrowse.home.browser.BrowserScreen
 import org.eyesearch.eyebrowse.home.browser.BrowserViewModel
 import org.eyesearch.eyebrowse.home.browser.tabs.TabsRepository
 import org.eyesearch.eyebrowse.home.settings.homepage.HomepageScreen
-import org.eyesearch.eyebrowse.home.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.home.menu.downloads.DownloadsRepository
 import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
-import org.eyesearch.eyebrowse.home.history.HistoryRepository as HistoryRepo
+import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository as HistoryRepo
 import org.eyesearch.eyebrowse.home.menu.about.AboutScreen
 import org.eyesearch.eyebrowse.home.menu.contact.ContactScreen
 import org.eyesearch.eyebrowse.home.menu.data.DataScreen
@@ -64,7 +64,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.eyesearch.eyebrowse.home.history.HistoryRepository
+import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository
 
 /** One activity, one screen, one browser. */
 class MainActivity : ComponentActivity() {
@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         val store = org.eyesearch.eyebrowse.home.settings.core.SettingsStore(applicationContext)
         if (isFinishing && store.deleteOnQuit) {
-            org.eyesearch.eyebrowse.home.history.HistoryRepository(applicationContext).clear()
+            org.eyesearch.eyebrowse.home.menu.history.HistoryRepository(applicationContext).clear()
             org.eyesearch.eyebrowse.home.browser.IncognitoSession.clear(applicationContext)
         }
         super.onDestroy()

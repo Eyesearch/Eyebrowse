@@ -65,8 +65,8 @@ import org.eyesearch.eyebrowse.home.browser.page.PageHost
 import org.eyesearch.eyebrowse.home.browser.page.PageSettings
 import org.eyesearch.eyebrowse.home.browser.tabs.TabCardsScreen
 import org.eyesearch.eyebrowse.home.browser.tabs.TabsStrip
-import org.eyesearch.eyebrowse.home.downloads.DownloadsRepository
-import org.eyesearch.eyebrowse.home.history.HistoryRepository
+import org.eyesearch.eyebrowse.home.menu.downloads.DownloadsRepository
+import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
 import org.eyesearch.eyebrowse.home.settings.core.SettingsStore
 import org.eyesearch.eyebrowse.home.settings.searchengine.SearchEngineStore

@@ -18,7 +18,7 @@ import java.net.URL
 class SyncRepository(private val context: Context) {
 
     private val bookmarks = BookmarksRepository(context)
-    private val history = org.eyesearch.eyebrowse.home.history.HistoryRepository(context)
+    private val history = org.eyesearch.eyebrowse.home.menu.history.HistoryRepository(context)
     private val session = AuthSessionStore(context)
 
     data class Report(val sent: Int, val received: Int, val note: String)

@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.downloads
+package org.eyesearch.eyebrowse.home.menu.downloads
 
 import android.app.DownloadManager
 import android.content.Context

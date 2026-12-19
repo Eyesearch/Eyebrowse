@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.history
+package org.eyesearch.eyebrowse.home.menu.history
 
 import android.content.Context
 import org.eyesearch.eyebrowse.core.storage.HistoryStore
