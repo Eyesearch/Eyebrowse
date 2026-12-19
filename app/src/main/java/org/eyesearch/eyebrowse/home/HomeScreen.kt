@@ -179,6 +179,21 @@ fun HomeScreen(
         }
     }
 }
+private fun bundledIcon(name: String?): Int? = when (name) {
+    "ic_indo_workspace" -> R.drawable.ic_indo_workspace
+    "ic_sankalp" -> R.drawable.ic_sankalp
+    "ic_zoho" -> R.drawable.ic_zoho
+    "ic_irctc" -> R.drawable.ic_irctc
+    "ic_digilocker" -> R.drawable.ic_digilocker
+    "ic_passport_seva" -> R.drawable.ic_passport_seva
+    else -> null
+}
+
+private fun faviconOf(url: String): String {
+    val host = runCatching { URI(url).host }.getOrNull() ?: return ""
+    return "https://$host/favicon.ico"
+}
+
 @Composable
 private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
     var name by remember { mutableStateOf("") }
