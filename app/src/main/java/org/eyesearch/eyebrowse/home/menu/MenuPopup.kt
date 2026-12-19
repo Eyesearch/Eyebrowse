@@ -16,13 +16,13 @@ import androidx.compose.ui.unit.dp
  * The menu as a popup, not as a wall.
  *
  * A sheet that runs from the very top to the very bottom of the screen reads as a second screen.
- * This one hugs its rows, keeps a gap above and below, and is rounded on the right, so it looks like
+ * This one starts at the top edge, keeps a gap only below, and is rounded on the right, so it looks
  * something that opened over the page rather than something the page turned into.
  */
 @Composable
 fun MenuPopup(content: @Composable () -> Unit) {
     Box(
-        modifier = Modifier.fillMaxHeight().padding(vertical = 28.dp),
+        modifier = Modifier.fillMaxHeight().padding(bottom = 28.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Surface(
