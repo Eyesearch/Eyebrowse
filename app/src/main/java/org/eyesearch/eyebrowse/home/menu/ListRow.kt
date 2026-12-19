@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import org.eyesearch.eyebrowse.branding.Colours
 
 /**
  * One row of a list, the same height and the same rhythm everywhere.
