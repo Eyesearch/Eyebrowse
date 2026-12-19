@@ -44,18 +44,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import org.eyesearch.eyebrowse.R
-import org.eyesearch.eyebrowse.core.storage.HistoryStore
 import java.net.URI
 
 /**
- * The home screen: who we are, where to type, the tiles, and clickable recent visits.
+ * The home screen: who we are, where to type, and the tiles.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     appName: String,
     tiles: List<PinnedApp>,
-    recent: List<HistoryStore.Visit>,
     tabCount: Int = 1,
     onOpen: (String) -> Unit,
     onOpenTabs: () -> Unit = {},
@@ -169,30 +167,6 @@ fun HomeScreen(
                 }
             }
 
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = "Recently visited",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-
-            if (recent.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = "Nothing visited yet.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 16.dp),
-                    )
-                }
-            } else {
-                items(
-                    items = recent.take(5),
-                    span = { GridItemSpan(maxLineSpan) },
-                ) { visit ->
-                    RecentVisitCard(visit = visit, onClick = { onOpen(visit.url) })
-                }
-            }
         }
 
         if (toolbarAtBottom) {
@@ -205,72 +179,6 @@ fun HomeScreen(
         }
     }
 }
-
-@Composable
-private fun RecentVisitCard(visit: HistoryStore.Visit, onClick: () -> Unit) {
-    val host = remember(visit.url) {
-        runCatching { URI(visit.url).host?.removePrefix("www.") }.getOrNull().orEmpty()
-    }
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-        ) {
-            AsyncImage(
-                model = faviconOf(visit.url),
-                contentDescription = null,
-                modifier = Modifier.size(22.dp).clip(CircleShape),
-            )
-            Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(
-                    text = visit.title.ifBlank { host.ifBlank { visit.url } },
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (host.isNotBlank()) {
-                    Text(
-                        text = host,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Text(
-                text = "\u2197",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
-    }
-}
-
-private fun bundledIcon(name: String?): Int? = when (name) {
-    "ic_indo_workspace" -> R.drawable.ic_indo_workspace
-    "ic_sankalp" -> R.drawable.ic_sankalp
-    "ic_zoho" -> R.drawable.ic_zoho
-    "ic_irctc" -> R.drawable.ic_irctc
-    "ic_digilocker" -> R.drawable.ic_digilocker
-    "ic_passport_seva" -> R.drawable.ic_passport_seva
-    else -> null
-}
-
-private fun faviconOf(url: String): String {
-    val host = runCatching { URI(url).host }.getOrNull() ?: return ""
-    return "https://$host/favicon.ico"
-}
-
 @Composable
 private fun AddTileDialog(onDismiss: () -> Unit, onAdd: (PinnedApp) -> Unit) {
     var name by remember { mutableStateOf("") }

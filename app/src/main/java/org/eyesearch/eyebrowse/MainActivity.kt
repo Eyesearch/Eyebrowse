@@ -546,7 +546,6 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(
                                 appName = getString(R.string.app_name),
                                 tiles = homeModel.tiles,
-                                recent = homeModel.recent,
                                 tabCount = model.tabIds().size,
                                 onOpen = { url ->
                                     openTabSwitcherOnStart = false

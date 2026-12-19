@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import org.eyesearch.eyebrowse.core.storage.HistoryStore
-import org.eyesearch.eyebrowse.home.history.HistoryRepository
 
 /**
  * What home needs to draw itself, and nothing else.
@@ -14,7 +13,6 @@ import org.eyesearch.eyebrowse.home.history.HistoryRepository
 class HomeViewModel(context: Context) : ViewModel() {
 
     private val pinned = PinnedAppsRepository(context)
-    private val history = HistoryRepository(context)
 
     var tiles by mutableStateOf(pinned.all())
         private set
@@ -25,7 +23,6 @@ class HomeViewModel(context: Context) : ViewModel() {
     /** Read again when home is shown, so a page just visited is there. */
     fun reload() {
         tiles = pinned.all()
-        recent = history.all().take(5)
     }
 
     fun removeTile(url: String) {
