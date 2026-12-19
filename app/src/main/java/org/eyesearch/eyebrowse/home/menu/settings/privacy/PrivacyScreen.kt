@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.menu.privacy
+package org.eyesearch.eyebrowse.home.menu.settings.privacy
 
 import androidx.compose.runtime.Composable
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome

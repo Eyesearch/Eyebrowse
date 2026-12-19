@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.menu.security
+package org.eyesearch.eyebrowse.home.menu.settings.security
 
 import androidx.compose.runtime.Composable
 import org.eyesearch.eyebrowse.home.menu.AppPageChrome

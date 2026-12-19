@@ -1,4 +1,4 @@
-package org.eyesearch.eyebrowse.home.menu.data
+package org.eyesearch.eyebrowse.home.menu.settings.data
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button

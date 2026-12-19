@@ -16,15 +16,15 @@ import org.eyesearch.eyebrowse.home.bookmarks.BookmarksRepository
 import org.eyesearch.eyebrowse.home.menu.history.HistoryRepository as HistoryRepo
 import org.eyesearch.eyebrowse.home.menu.about.AboutScreen
 import org.eyesearch.eyebrowse.home.menu.contact.ContactScreen
-import org.eyesearch.eyebrowse.home.menu.data.DataScreen
+import org.eyesearch.eyebrowse.home.menu.settings.data.DataScreen
 import org.eyesearch.eyebrowse.home.menu.downloads.MenuDownloadsScreen
 import org.eyesearch.eyebrowse.home.menu.favorites.FavoritesScreen
 import org.eyesearch.eyebrowse.home.menu.history.MenuHistoryScreen
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsRepository
 import org.eyesearch.eyebrowse.home.menu.externals.ExternalsScreen
 import org.eyesearch.eyebrowse.home.menu.legal.LegalScreen
-import org.eyesearch.eyebrowse.home.menu.privacy.PrivacyScreen
-import org.eyesearch.eyebrowse.home.menu.security.SecurityScreen
+import org.eyesearch.eyebrowse.home.menu.settings.privacy.PrivacyScreen
+import org.eyesearch.eyebrowse.home.menu.settings.security.SecurityScreen
 import org.eyesearch.eyebrowse.home.HomeScreen
 import org.eyesearch.eyebrowse.home.menu.MenuDrawer
 import org.eyesearch.eyebrowse.home.menu.PageFrame
@@ -307,11 +307,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenHome = { url -> startUrl = url },
                         )
-                    } else if (startUrl == "menu/privacy") {
+                    } else if (startUrl == "settings/privacy") {
                         PrivacyScreen()
-                    } else if (startUrl == "menu/security") {
+                    } else if (startUrl == "settings/security") {
                         SecurityScreen()
-                    } else if (startUrl == "menu/data") {
+                    } else if (startUrl == "settings/data") {
                         DataScreen(onClearHistory = {
                             HistoryRepo(applicationContext).clear()
                             startUrl = null
