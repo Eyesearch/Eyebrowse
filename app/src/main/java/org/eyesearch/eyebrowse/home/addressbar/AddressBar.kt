@@ -55,13 +55,14 @@ fun AddressBar(
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
-    var fieldValue by remember(state.text) {
-        mutableStateOf(
-            TextFieldValue(
-                text = state.text,
-                selection = if (focused) TextRange(0, state.text.length) else TextRange(state.text.length),
-            ),
-        )
+    // the field keeps what the person typed; it is only re-seeded when the address really changes
+    var fieldValue by remember {
+        mutableStateOf(TextFieldValue(state.text, TextRange(state.text.length)))
+    }
+    LaunchedEffect(state.text) {
+        if (state.text != fieldValue.text) {
+            fieldValue = TextFieldValue(state.text, TextRange(state.text.length))
+        }
     }
 
     LaunchedEffect(focusNow) {
@@ -88,12 +89,12 @@ fun AddressBar(
         color = if (isIncognito) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceVariant
+            Colours.Paper
         },
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
-            .height(44.dp),
+            .height(42.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
